@@ -25,6 +25,14 @@ const noticeElection =
   /\b(?:the )?(tenant|landlord|lessee|lessor) may (?:give|serve) [^.;]{0,116}\bnotice of (?:its |their |a )?(?:desire|intention) to (?:determine|terminate|end) (?:the |this )?(?:lease|term|tenancy)\b[^.;]{0,180}\bbreak date\b[^.;]{0,110}\b(?:lease|term|tenancy) (?:shall|will) (?:cease|determine|terminate|end)\b/gi;
 const action =
   /^(?:(?:by|on|upon) [^;.]{1,110}? )?(?:(?:terminate|determine|end|break) (?:this |the |its )?(?:contractual )?(?:lease|term|tenancy|agreement)|bring (?:this |the )?(?:lease|term|tenancy|agreement) to an end|(?:terminate|determine) on (?:the )?break date|(?:exercise|invoke) (?:its |the |a )?break (?:option|right)|(?:serve|give) (?:a |the )?break notice)\b/i;
+// Some options put the act of service before the legal purpose.
+// Insist on a notice period and an explicit right to end this instrument.
+const noticeToEnd =
+  /^(?:give|serve) (?:(?:the )?(?:other party|landlord|tenant|lessee|lessor) )?(?:at least |not less than |no less than )?(?:\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) (?:calendar )?months?'? (?:(?:written|prior|clear) ){0,2}notice(?: in writing)? to (?:end|terminate|determine) (?:this |the )?(?:lease|term|tenancy)\b/i;
+// A break triggered by the failure of another contract is not an
+// ordinary option, even where the sentence also defines a Break Notice.
+const linkedTermination =
+  /\b(?:(?:if|when|once|should|in the event(?: that)?)\b[^.;]{0,80}\b(?:agreement|contract|licen[cs]e|franchise|head ?lease|superior lease)\b[^.;]{0,52}\b(?:terminat(?:e[ds]?|ion)|expire[sd]?|ends?|cease[sd]?|cancelled|determined)|(?:upon|on|after|following|subject to|in the event of) (?:the )?(?:termination|expiry|cancellation|determination|ending) of (?:the |a |an )?[^.;]{0,45}\b(?:agreement|contract|licen[cs]e|franchise|head ?lease|superior lease))\b/i;
 const exceptional =
   /\b(?:damage[ds]?|destruction|destroy\w*|insured risk|unfit for occupation|reinstat\w*|restoration|forfeit\w*|insolven\w*|material failure|breach|repudiation|compulsory purchase|default|planning permission|challenge period|financially viable|immediate (?:written )?notice|underlease|sublease)\b/i;
 const duration =
@@ -167,6 +175,12 @@ function noticeFor(text, a, b, body, holder, conditional) {
         return [a + service.index, body.slice(service.index)];
       return [a + service.index, service[0]];
     }
+  }
+  // In a short "may give … notice to end" grant, give the period its
+  // own span. The complete party wording remains on the right candidate.
+  const direct = body.search(/\b(?:give|serve) /i);
+  if (direct > 0 && noticeToEnd.test(body.slice(direct))) {
+    return [a + direct, body.slice(direct)];
   }
   const offset = body.search(
     /\b(?:by giving|by serving|on giving|upon giving|by notice|with |on (?:at least|not less)|notice of)\b/i,
@@ -320,12 +334,11 @@ export function extractCandidates(pageTexts, start = 1, end = pageTexts.length) 
     // evidence at its start so one party never acquires the other's notice.
     const grants = [...t.matchAll(actor)].filter((m) => {
       const after = m.index + m[0].length;
-      return action.test(
-        t
-          .slice(after, after + 225)
-          .trimStart()
-          .replace(/^,\s*/, ""),
-      );
+      const wording = t
+        .slice(after, after + 225)
+        .trimStart()
+        .replace(/^,\s*/, "");
+      return action.test(wording) || noticeToEnd.test(wording);
     });
     grants.push(...t.matchAll(passive), ...t.matchAll(election), ...t.matchAll(noticeElection));
     grants.sort((a, b) => a.index - b.index);
@@ -333,7 +346,18 @@ export function extractCandidates(pageTexts, start = 1, end = pageTexts.length) 
       const a = m.index;
       const conditional = /^if /i.test(m[0]) || /notice of .*\b(?:desire|intention) to /i.test(m[0]);
       const endOfGrant = conditional ? a + m[0].length : clause(t, a, 0, 340)[1];
-      const b = Math.min(endOfGrant, grants[index + 1]?.index ?? t.length);
+      // OCR can turn a following numbered service clause into "11 2".
+      // Require both the complete date reference and a new notice sentence.
+      const serviceClause = t
+        .slice(a, endOfGrant)
+        .search(
+          /(?<=\bbreak date)\s+\d{1,3}\s+\d{1,2}\s+(?:the |a )?break notice (?:shall|must|may|is|has|will|can)\b/i,
+        );
+      const b = Math.min(
+        endOfGrant,
+        serviceClause < 0 ? t.length : a + serviceClause,
+        grants[index + 1]?.index ?? t.length,
+      );
       // A reservation of claims for past breaches does not establish a
       // default trigger. Keep it visible in context but outside the grant.
       const q = t.slice(a, b).split(/\s+(?:but )?without prejudice to (?:any |the )?(?:claim|right)/i)[0];
@@ -341,6 +365,10 @@ export function extractCandidates(pageTexts, start = 1, end = pageTexts.length) 
         .slice(Math.max(0, a - 145), a)
         .split(/[.;]\s/)
         .at(-1);
+      if (linkedTermination.test(left) || linkedTermination.test(q)) {
+        flags.add("Linked-contract termination wording excluded. Check the separate event and its effect.");
+        continue;
+      }
       if (
         exceptional.test(q) ||
         exceptional.test(left) ||

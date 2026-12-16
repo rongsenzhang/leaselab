@@ -34,6 +34,15 @@ function describe(raw) {
     .replace(/\s+/g, " ")
     .trim()
     .replace(/^docusign envelope id:\s*[a-f0-9-]{18,}\s*(?:[a-f0-9]{4,8}\s+)?/i, "");
+  const envelope = /\bdocusign envelope id:\s*([a-f0-9-]{18,})\b/i.exec(raw)?.[1].toLowerCase();
+  const officialFooter = /\bthis official copy is incomplete without the preceding notes page\.?$/i;
+  const official = officialFooter.test(text);
+  // A scan may omit the first row of a register table. Require two
+  // independent consecutive prescribed headings before accepting LR2.
+  const register =
+    REGISTRY.test(text.slice(0, 520)) ||
+    (/\blr\s*2[.:, ]+\s*title numbers?\b/i.test(text.slice(0, 130)) &&
+      /\blr\s*3[.:, ]+\s*parties to (?:the|this) lease\b/i.test(text.slice(0, 1300)));
   const head = text.slice(0, 520);
   const exhibit = EXHIBIT.exec(text);
   const listings =
@@ -91,12 +100,20 @@ function describe(raw) {
       (/\b(?:office|commercial|renewal|business) lease\b/i.test(heading.slice(0, 180)) &&
         ((tenant && landlord) || dated)));
   return {
+    // An envelope can contain several executed documents. Retain this
+    // signal only for an adjacent cover sheet and first formal recital.
+    envelope,
+    coverSheet:
+      title && text.length <= 650 && dated && TITLE.test(heading) && !body && !operative && !divider,
     exhibit: divider ? exhibit[1] : null,
     letter,
     folio: /^(?:page\s*)?[\d\s./()-]*$/i.test(text),
     markerOnly: divider && !heading,
-    registry: REGISTRY.test(head),
-    registerEntry: /\blr\s*\d+[.: ]/i.test(head) || REGISTRY.test(head),
+    registry: register,
+    official,
+    endpaper: official && dated && title && text.length < 500 && !body && !operative && !divider,
+    blankCopy: official && !text.replace(officialFooter, "").trim(),
+    registerEntry: /\blr\s*\d+[.: ]/i.test(head) || register,
     attachment: text.length < 260 && /^annex\s*\d+\b/i.test(heading),
     survey:
       /\b(?:condition survey|photo(?:graphic)? survey|survey commentary|key performance indicators)\b/i.test(
@@ -133,7 +150,7 @@ export function segment(pageTexts) {
 
   function finish(end, boundary = "") {
     if (!current) return;
-    const { start, kind, cover, exhibit, operative, splitAtRecital } = current;
+    const { start, kind, cover, exhibit, operative, splitAtRecital, linkedCover } = current;
     current = undefined;
     const range = pages.slice(start, end);
     const registry = range.some((p) => p.registry);
@@ -160,6 +177,8 @@ export function segment(pageTexts) {
       caveat = " Check the boundary with separate correspondence after execution.";
     else if (boundary === "annex") caveat = " Check the separate annexes that follow.";
     else if (pages[end]?.amendment) caveat = " Review the separate amendment or transfer that follows.";
+    if (linkedCover)
+      caveat += " The cover and recital share a signing envelope. Compare their dates and party names.";
     sections.push({
       start: start + 1,
       end,
@@ -183,8 +202,36 @@ export function segment(pageTexts) {
     }
     const afterSignature = pages[i - 1]?.signed;
     const newExhibit = p.exhibit && (p.markerOnly || p.exhibit !== current?.exhibit);
+    const linkedCover =
+      p.recital &&
+      p.landlord &&
+      p.tenant &&
+      p.envelope &&
+      !newExhibit &&
+      current?.start === i - 1 &&
+      current.cover.coverSheet &&
+      current.cover.envelope === p.envelope &&
+      !current.entered &&
+      !current.operative;
+    if (linkedCover) current.linkedCover = true;
     const firstRecital =
-      p.recital && current?.registry && pages[i - 1]?.registerEntry && !current.entered && !current.operative;
+      linkedCover ||
+      (p.recital &&
+        current?.registry &&
+        pages[i - 1]?.registerEntry &&
+        !current.entered &&
+        !current.operative);
+    // Some official copies bind the short title sheet at the back.
+    // Preserve it only after execution, with matching official-copy marks
+    // and no subsequent substantive pages or separate exhibit.
+    if (
+      p.endpaper &&
+      current?.registry &&
+      current.cover.official &&
+      current.signed &&
+      pages.slice(i + 1).every((q) => q.blankCopy || q.folio)
+    )
+      continue;
     const cover = p.title && (!current || newExhibit || afterSignature || (!p.particulars && !firstRecital));
     if (current?.operative && p.introducesParties && !newExhibit && !cover) {
       current.splitAtRecital = true;
@@ -207,6 +254,7 @@ export function segment(pageTexts) {
       };
     }
     if (current && p.registry) current.registry = true;
+    if (current && p.signed) current.signed = true;
     if (current && (p.opening || p.recital || p.signed)) current.entered = true;
     if (current && p.operative) current.operative = true;
   }

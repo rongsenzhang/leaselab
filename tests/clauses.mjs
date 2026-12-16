@@ -295,6 +295,21 @@ const commonRight = extract([
 ]);
 assert.deepEqual(facts(commonRight), { right: "both", notice: 6 });
 assert.equal(commonRight.items.find((x) => x.field === "notice").page, 2);
+const giveNotice = "Either party can give five months’ notice to end the tenancy.";
+const linked =
+  "If the management agreement is terminated for any reason then either party can terminate this lease by giving two months’ written notice.";
+assert.deepEqual(facts(extract([giveNotice, linked])), { right: "both", notice: 5 });
+assert.match(extract([giveNotice]).items.find((x) => x.field === "notice").quote, /^give five months/);
+absent(extract([linked]), "right", "notice");
+absent(extract(["Either party can give five months’ notice to inspect the premises."]), "right", "notice");
+assert.deepEqual(
+  facts(
+    extract([
+      "The Landlord may terminate this lease by serving a Break Notice on the Tenant at least four months before the Break Date 11 5 The Break Notice shall be in writing and may not be sent by fax or email.",
+    ]),
+  ),
+  { right: "landlord", notice: 4 },
+);
 const noticeBefore = extract([
   "The Tenant may terminate the Lease by serving a Break Notice on the Landlord at least four months before the relevant Break Date.",
 ]);

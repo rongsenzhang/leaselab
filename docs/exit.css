@@ -260,3 +260,22 @@
 .secondHit:hover {
   background: #e1ecd3;
 }
+#compareReadings:not(:empty) {
+  margin: 12px 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #753c16;
+  background: #fff2e4;
+}
+#compareReadings div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+#compareReadings small {
+  display: block;
+  margin-top: 5px;
+}

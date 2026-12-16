@@ -615,7 +615,7 @@ el("facts").innerHTML = [
   [
     57,
     "£105,188.50 excluding VAT",
-    "The amount in clause 6.1 is separate from annual rent. Only this amount is carried into the hypothetical comparison.",
+    "This saved illustration varies the fee alone. Open a PDF above to test dated exit conditions.",
   ],
   [
     57,
@@ -699,6 +699,7 @@ for (const kind of ["dragover", "drop", "dragleave"])
 let current = null,
   work = null,
   records = new Map();
+const comparisons = new Map();
 const fields = {
   right: "Option holder",
   timing: "Break date",
@@ -810,6 +811,7 @@ function resetInput() {
 function clearOutput() {
   review = null;
   el("termEvidence").replaceChildren();
+  el("compareReadings").replaceChildren();
   el("discovered").replaceChildren();
   model = null;
   resetInput();
@@ -832,6 +834,7 @@ function clearSource() {
   fictional = false;
   clearOutput();
   records.clear();
+  comparisons.clear();
   el("reading").hidden = true;
   el("example").hidden = false;
   el("paper").width = 0;
@@ -1184,6 +1187,60 @@ function showHits() {
     turnPage({ page: range[0] });
   }
 }
+// Only keep typed values in this tab and only while the same PDF and OCR pass
+// are active. A prior reader can flag a difference, never fill a missing value.
+function compareReadings(record, format) {
+  const box = el("compareReadings");
+  box.replaceChildren();
+  if (record.kind !== "live") return;
+  const key = rangeKey(current);
+  const runs = comparisons.get(key) || new Map();
+  const name = record.meta.model;
+  const keys = ["right", "notice", "timing", "payment"];
+  const values = Object.fromEntries(keys.map((k) => [k, record.values[k] ?? null]));
+  runs.set(name, values);
+  comparisons.set(key, runs);
+  const show = (k, v) => (v == null ? "unresolved" : format(k, v));
+  const row = (title, message, hits) => {
+    const line = node("div", "");
+    line.append(node("b", title), node("span", message));
+    for (const h of hits.slice(0, 3)) {
+      const jump = node("button", "p. " + h.page + " ↗", "ref4");
+      jump.type = "button";
+      jump.onclick = () => jumpToSource(h);
+      line.append(jump);
+    }
+    box.append(line);
+  };
+  for (const k of keys) {
+    const hits = record.hits[k].filter(
+      (h) => h.value != null && (!h.role || h.role === "both" || h.role === record.party),
+    );
+    const different = [...runs.values()].some((v) => v[k] !== values[k]);
+    if (different) {
+      row(
+        "Review " + fields[k].toLowerCase(),
+        [...runs].map(([n, v]) => n + " · " + show(k, v[k])).join("  /  "),
+        hits,
+      );
+    } else if (k === "notice" && !values[k] && hits.length) {
+      row(
+        "Notice candidate",
+        "Unconfirmed · " +
+          [...new Set(hits.map((h) => show(k, h.value)))].join(" / ") +
+          ". Verify the wording.",
+        hits,
+      );
+    }
+  }
+  if (box.childElementCount)
+    box.append(
+      node(
+        "small",
+        "Check the source before relying on the active run. Values are never combined across models.",
+      ),
+    );
+}
 function displayResult() {
   el("resultCard").hidden = !model;
   if (!model) return;
@@ -1209,6 +1266,7 @@ function displayResult() {
           ? { tenant: "Tenant", landlord: "Landlord", both: "Both parties" }[value] || value
           : value;
   review = reviewTerms(source, model, current, jumpToSource);
+  compareReadings(model, label);
   for (const k of ["right", "timing", "notice", "payment"]) {
     const h = model.hits[k]?.find((x) => x.value != null && x.value === v[k] && (!isLive || x.chosen));
     const ok = !!h && v[k] !== undefined;
@@ -1489,6 +1547,7 @@ el("ocr").onclick = async () => {
     }, task.signal);
     if (task !== work) return;
     records.clear();
+    comparisons.clear();
     setupSections();
     text("pdfState", "OCR recovered " + pages.length + " pages. Verify all figures on the original images.");
   } catch (e) {

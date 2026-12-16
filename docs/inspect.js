@@ -312,6 +312,24 @@ async function read(data, progress, useLearned = false) {
       }
       progress?.(p, pages);
     }
+    // Registry and certified copies can have a searchable footer on every
+    // raster page. Preserve the original text until a fuller OCR pass succeeds.
+    const footers = new Map();
+    for (const [index, text] of pageTexts.entries()) {
+      if (text.length > 200 || missing.has(index + 1)) continue;
+      const line = text.toLowerCase().replace(/\d+/g, "#").replace(/\s+/g, " ").trim();
+      if (
+        !/\b(?:official copy|certified copy|signed electronically|envelope id|electronically signed|notes page)\b/.test(
+          line,
+        )
+      )
+        continue;
+      if (!footers.has(line)) footers.set(line, []);
+      footers.get(line).push(index + 1);
+    }
+    for (const group of footers.values()) {
+      if (group.length >= 2) for (const p of group) missing.add(p);
+    }
     const hits = best.map((row) => row.hit);
     const sections = [];
     function refreshSections() {

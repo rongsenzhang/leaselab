@@ -393,5 +393,78 @@
         }
       }
     ]
+  },
+  "U": {
+    "source": "https://www.gileswheeler-bennett.co.uk/wp-content/uploads/2024/09/Official-Copy-Lease-29.09.2017-HP653741.pdf",
+    "sha256": "61362269361b47749537f8186d53b110d4c1155e9bb42df0e822db8eac1ee311",
+    "pages_total": 17,
+    "leases": [
+      {
+        "pages": [
+          2,
+          17
+        ],
+        "holder": "landlord",
+        "notice_months": 3,
+        "landlord_notice_months": 3,
+        "payment_gbp": null,
+        "explicit_dates": null,
+        "conditions": [],
+        "evidence": {
+          "holder": [
+            11
+          ],
+          "notice_months": [
+            11
+          ],
+          "conditions": [
+            11,
+            12
+          ],
+          "payment": [
+            11,
+            12
+          ]
+        }
+      }
+    ]
+  },
+  "V": {
+    "source": "https://docs.planning.org.uk/20251024/156/T3PMQSMCGNY00/cdynbpyno8qdd1mg.pdf",
+    "sha256": "1da36de899848a9223ce9494a16339a8f30464e74e25d780c9cafa2922200352",
+    "pages_total": 15,
+    "leases": [
+      {
+        "pages": [
+          1,
+          15
+        ],
+        "holder": "both",
+        "notice_months": 3,
+        "landlord_notice_months": 3,
+        "payment_gbp": null,
+        "explicit_dates": [
+          "2025-01-23"
+        ],
+        "conditions": [],
+        "evidence": {
+          "holder": [
+            3
+          ],
+          "notice_months": [
+            3
+          ],
+          "break_dates": [
+            3
+          ],
+          "conditions": [
+            3
+          ],
+          "payment": [
+            3
+          ]
+        }
+      }
+    ]
   }
 }

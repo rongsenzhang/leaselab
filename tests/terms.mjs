@@ -357,3 +357,17 @@ test("Three explicit dates are distinct from an illegible year-only schedule", (
   assert.deepEqual(dates(scan), []);
   assert(scan.flags.some((x) => x.includes("not fully legible")));
 });
+
+test("A trigger for giving notice cannot supply an exit date or import general rent covenants", () => {
+  const result = check([
+    "Lease dated 4 May 2026. Break Date: 2 April 2029.",
+    "The landlord lets the unit for five years starting on the 2nd April 2027. There is a break clause after two years, on 2nd April 2029 where either party can give four months’ notice to end this lease. 4 TENANT'S COVENANTS 4.1 Not to reduce any payment of rent by making any deduction.",
+  ]);
+  assert.deepEqual(dates(result), []);
+  assert.deepEqual(keys(result), []);
+  assert.equal(result.rolling, false);
+  assert.equal(result.dateReview[0].page, 2);
+  assert.match(result.dateReview[0].quote, /2nd April 2029 where either party/);
+  assert(result.flags.some((x) => x.includes("cut-off")));
+  assert(result.flags.some((x) => x.includes("conflicting dates")));
+});

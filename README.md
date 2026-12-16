@@ -27,6 +27,8 @@ Independent, AI-assisted research prototype. The offices, demand, energy use and
 
 [Document structure](docs/sections.js) proposes page ranges. [Rules](docs/clauses.js) offer per-role evidence IDs to [Qwen](docs/analysis.js). The model can accept, select or abstain. [Supplementary rules](docs/terms.js) retrieve date options, service and condition evidence, including unresolved dates. [The schedule](docs/schedule.js) and [site comparison](docs/solve.js) work independently of generation. The CUAD toggle changes the order and retention of search hits for the next PDF. It never decides whether a lease permits an exit.
 
+To compare readers, keep the same PDF open, select a different model and run the same range again. A highlighted difference links back to the source. Only the current run supplies values to the scenario. Rerunning the analysis clears the previous planning assumptions.
+
 ## Data and limits
 
 GitHub Pages serves the app. The selected document, OCR images and prompts stay in the tab on the hosted path. The browser fetches the pinned model from Hugging Face on first use. Allow approximately 397 MB for 0.6B or 1.11 GB for 1.7B, plus working memory. The site and model host receive ordinary request metadata. Weights are verified and reused in this tab. Persistent browser caching depends on available storage. If the download fails, supply the matching GGUF via the error panel. Removing a PDF clears the scenario and releases the browser model worker. Keep exports private.

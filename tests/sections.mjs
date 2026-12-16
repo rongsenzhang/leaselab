@@ -325,3 +325,54 @@ test("A described exhibit divider precedes the actual lease cover and attached p
   ];
   check(pages, [[5, pages.length]]);
 });
+
+test("An adjacent dated cover and first recital share an envelope, subject to source review", () => {
+  const envelope = " DocuSign Envelope ID: 12345678-1234-1234-1234-123456789012";
+  const intro = "LEASE dated 20 October 2020 BETWEEN: (1) Landlord (2) Tenant";
+  const other = intro + envelope.slice(0, -1) + "9";
+  const hit = check([cover + envelope, intro + envelope, terms], [[1, 3]]);
+  assert.match(hit[0].reason, /dates and party names/);
+  assert.equal(hit[0].confidence, "review");
+  check([cover + envelope, other, terms], [[2, 3]]);
+  check([cover + envelope, "Unrelated divider", intro + envelope, terms], [[3, 4]]);
+  check(
+    [cover + " " + terms + envelope, intro + envelope, terms],
+    [
+      [1, 1],
+      [2, 3],
+    ],
+  );
+  check([cover + envelope, "Exhibit 4.3 " + intro + envelope, terms], [[2, 3]]);
+});
+
+test("A cropped register start and an official copy's rear title sheet stay in the same lease", () => {
+  const note = " This official copy is incomplete without the preceding notes page.";
+  const start =
+    "LR2.Title number(s) LR2.1 Landlord’s title number LR3. Parties to this lease Landlord and Tenant" + note;
+  const end = cover + note;
+  const packet = [
+    "Official copy notes",
+    start,
+    terms + note,
+    signatures + note,
+    "Legal warning" + note,
+    end,
+    note,
+  ];
+  check(packet, [[2, 7]]);
+  check(["LR2.Title number(s) and party names", terms], []);
+  check(
+    [...packet, terms],
+    [
+      [2, 5],
+      [6, 8],
+    ],
+  );
+  check(
+    [start, terms + note, signatures + note, "Exhibit 1.3 " + end, terms],
+    [
+      [1, 3],
+      [4, 5],
+    ],
+  );
+});

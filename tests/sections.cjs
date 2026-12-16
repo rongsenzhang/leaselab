@@ -62,6 +62,7 @@ function rasterFixture(mode) {
     "        image = pg.get_pixmap(matrix=pdf.Matrix(2.5,2.5), alpha=False)",
     "        page = dst.new_page(width=rect.width, height=rect.height)",
     "        page.insert_image(rect, pixmap=image)",
+    "        if mode == 'footer': page.insert_text((20, rect.height-10), 'Certified copy. Please retain the registry notes page for your records.', fontsize=8)",
     "for _ in range(161 if mode == 'over' else 1): dst.new_page()",
     "sys.stdout.buffer.write(dst.tobytes(deflate=True))",
   ].join("\n");
@@ -85,6 +86,14 @@ async function checkScan(tab) {
     } catch (e) {
       if (!(e instanceof RangeError) || !e.message.includes("160")) throw e;
     }
+    await pdf.destroy();
+  });
+  await input.setInputFiles(rasterFixture("footer"));
+  await tab.evaluate(async () => {
+    const { inspect } = await import("/inspect.js");
+    const pdf = await inspect(document.querySelector("input").files[0]);
+    if (pdf.imagePages !== 3 || !pdf.pageTexts[0].includes("Certified copy"))
+      throw Error("Repeated footer concealed scanned lease pages");
     await pdf.destroy();
   });
   await input.setInputFiles(rasterFixture("scan"));

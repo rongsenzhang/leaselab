@@ -45,16 +45,26 @@ For scoring, each file must recover the exact ordered ranges, with schedules and
 | [K–R after inspection](research/reader/retest-expert.json) | 8/8 | 7/7 | 7/7 | 3/4 | 13/13 |
 | [S–T new first pass after those changes](research/reader/followup-expert.json) | 1/2 | 1/2 | 1/2 | 1/4 | 0/6 |
 | [S–T after inspection](research/reader/followup-retest-expert.json) | 2/2 | 2/2 | 2/2 | 1/4 | 6/6 |
+| [U–V new first pass after the second revision](research/reader/last-expert.json) | 0/2 | 0/2 | 0/2 | 0/1 | — |
+| [U–V after inspection](research/reader/last-retest-expert.json) | 2/2 | 2/2 | 1/2 | 0/1 | — |
 
-The two first-pass rows used different versions. Do not pool them as one release benchmark. Reruns after reading the answers are regression tests. All ten references lack a verified fixed fee, and none produced a spurious amount in these 35B runs. This sample says nothing about recall of a genuine fixed fee. Earlier [filing regressions](tests/filings.cjs) include a priced case.
+The three first-pass rows used different versions. Do not pool them as one release benchmark. Reruns after reading the answers are regression tests. All twelve references lack a verified fixed fee, and none produced a spurious amount in these 35B runs. This sample says nothing about recall of a genuine fixed fee. Earlier [filing regressions](tests/filings.cjs) include a priced case.
 
 - K–R exposed two incorrect splits, two long scans beyond a 40-page OCR budget and missing grant candidates. Only two files reached model selection. Increasing the scan budget, retaining attached material and broadening grant, party, date and condition detection recovered useful candidates. The browser 0.6B and 1.7B runs had the same aggregate first-pass counts as 35B. A larger selector cannot repair missing input.
 - K and N have explicit dates. L is landlord-only. M has a handwritten date. O is rolling. P has a 6-month tenant period and a 9-month landlord period inside a 506-page filing. Q is a negative control for an ordinary grant. R needs a relative date checked against the original.
 - S exposed the difference between a continuing right and a fixed date. Its threshold counted as a date hit on first pass even though the application initially treated it as a single option. The updated planner requests a date from the reviewer. T exceeded the second 100-page limit. At 160 sparse pages the system recovered text on 103 of 116 pages, isolated pages 72–116 and flagged page 75 for review. Three manuscript dates remain unresolved. The missed dates in M and T have not been filled from reference labels.
+- A [single rerun of K–T](research/reader/final-regression-expert.json) before the U–V fixes reached 10/10 exact scopes, 9/9 holders and periods, 4/8 dated references and 19/19 condition categories. The trigger in S is included. This was an exposed set.
+- U is a registered business land lease. Repeated searchable footers concealed the scanned pages, and the OCR pass later missed the first register row. The revised reader checks for repeated certification lines and adjacent register headings. U's landlord-only option remains unavailable to the tenant.
+- V is a cross-sector corporate headlease. Its short cover and recital have inconsistent dates. The first run dropped the cover, which also invalidates the holder and period under exact-scope scoring. The fix checks the signing envelope, asks for boundary review and separates the ordinary option from termination of a linked agreement. The textual trigger on page 3 concerns giving notice. The date remains a miss on the textual metric and is deliberately withheld from the departure calendar. Neither U nor V supplies an affirmative tenant exercise condition for the category metric.
+- On V the 35B reader abstained on the three-month notice even after retrieval found it. The [0.6B](research/reader/last-retest-small.json) and [1.7B](research/reader/last-retest-medium.json) browser models selected it. Rerunning the same scope with different readers highlights differences in the interface. Values are never merged. [The Mac regression](tests/compare.cjs) checks the actual 35B and 0.6B runs, source link and blank cut-off. Removing the file or rerunning OCR clears comparisons.
+
+### Full regression on the revised pipeline
+
+[All twelve original PDFs in one 35B run](research/reader/updated-expert.json) produced **12/12** exact scopes, **11/11** holders, **10/11** notice periods, **4/9** dated references and **19/19** condition categories with page evidence. Q remained without an ordinary grant. No unsupported fee was produced. All twelve files were by then known. The five date misses comprise four handwritten dates and the withheld service trigger in V. Only three of the four hits represent fixed dates. The fourth is S's rolling threshold. A regression pass shows what this code did on those bytes. It cannot predict accuracy for another upload.
 
 ## What was trained on the Mac?
 
-[Artificial Analysis](https://artificialanalysis.ai/models/qwen3-6-35b-a3b/) informed the shortlist. The [Qwen3.6 35B-A3B model card](https://huggingface.co/Qwen/Qwen3.6-35B-A3B) and [4-bit MLX conversion](https://huggingface.co/mlx-community/Qwen3.6-35B-A3B-4bit) describe the local inference model. A general model ranking cannot establish lease accuracy. The Mac runs the published 35B mixture of experts on Metal. Its weights were kept frozen. The 4B experiment trains a small adapter. In-browser 0.6B and 1.7B use different prompts and constrained generation, so a comparison also includes those implementation differences.
+[Artificial Analysis](https://artificialanalysis.ai/models/qwen3-6-35b-a3b/) informed the shortlist. Its page now marks this release deprecated and links to Qwen4. We retained the version tested with this project’s MLX environment. No current leaderboard position is claimed. The [Qwen3.6 35B-A3B model card](https://huggingface.co/Qwen/Qwen3.6-35B-A3B) and [4-bit MLX conversion](https://huggingface.co/mlx-community/Qwen3.6-35B-A3B-4bit) describe the local inference model. A general model ranking cannot establish lease accuracy. The Mac runs the published 35B mixture of experts on Metal. Its weights were kept frozen. The 4B experiment trains a small adapter. In-browser 0.6B and 1.7B use different prompts and constrained generation, so a comparison also includes those implementation differences.
 
 **Evidence selection.** [The generator](tools/tune_selector.py) makes 480 training, 64 validation and 60 test tasks with different wording templates. Each field selects a typed ID or abstains. Two MLX LoRA runs on the 4B model used the last six layers, 2.753 million trainable parameters, rank 8, scale 20, zero dropout, prompt masking, Adam, seed 131, batch size four and 80 updates. Each validation evaluation used eight batches, a subset of the validation data. The final losses were 0.131 at 0.0001 and 0.146 at 0.00003. We retained the first adapter. We corrected parsing of empty thinking tags and repeated the synthetic scoring. This is a small development comparison. The original first-round files preserve the earlier pipeline.
 
@@ -77,12 +87,14 @@ python -m tools.score_reader research/reader/*-expert.json
 python -m tools.score_reader research/reader/first-*.json
 ```
 
-For a new run, follow [installation](README.md), obtain the public sources from [the manifest](tests/reference4.json) where permitted and keep them outside version control. Save the originals as K.pdf through T.pdf under private. Launch the local service, set LEASELAB_URL to its printed loopback URL with a trailing slash, and use Node with Playwright Chromium installed.
+For a new run, follow [installation](README.md), obtain the public sources from [the manifest](tests/reference4.json) where permitted and keep them outside version control. Save the originals as K.pdf through V.pdf under private. Launch the local service, set LEASELAB_URL to its printed loopback URL with a trailing slash, and use Node with Playwright Chromium installed.
 
 ```sh
 export LEASELAB_URL=http://127.0.0.1:51887/  # replace with the local service URL
-READER=expert REPORT=private/check.json node tests/fresh.cjs private/{K,L,M,N,O,P,Q,R,S,T}.pdf
+READER=expert REPORT=private/check.json node tests/fresh.cjs private/{K,L,M,N,O,P,Q,R,S,T,U,V}.pdf
 python -m tools.score_reader private/check.json
 ```
+
+[The scanned-file test](tests/scan4.cjs) takes a local copy of N as its first argument. It drives the hosted UI from file selection to the five-year planning case and verifies the source link.
 
 For the browser readers use READER=small or READER=medium and set WEIGHTS to the matching pinned GGUF. A new run of the published code uses the revised rules. It cannot reproduce a historical first pass simply by selecting a different model. Never commit third-party PDFs, exported document text or weights.

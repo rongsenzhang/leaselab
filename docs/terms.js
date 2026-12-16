@@ -98,6 +98,8 @@ function dateEvidence(pages, grants, hasOwner, flags, dateReview) {
       dateReview.push(proof);
   };
   const dates = new Map();
+  const noticeTriggers = new Set();
+  const timingAnchors = new Set();
   const references = referenceNumbers(grants);
   const add = (page, start, cursor, rank, labelEnd = 0) => {
     const t = page.text;
@@ -146,6 +148,34 @@ function dateEvidence(pages, grants, hasOwner, flags, dateReview) {
       ].at(-1);
       return /landlord|lessor/i.test(heading?.[1] || "");
     };
+    // An option to *give notice* on a specified day is not a right to
+    // vacate that day. Retain the whole sentence for manual review.
+    for (const m of t.matchAll(
+      /\b(?:break (?:clause|option|right|date)|option to (?:determine|terminate))\b[^.;]{0,88}?\b(?:on|from|as of)\s+(?:the\s+)?/gi,
+    )) {
+      if (ownerSection(m.index) || owner.test(m[0])) continue;
+      const pos = m.index + m[0].length;
+      const date = absoluteDate(t.slice(pos, pos + 52));
+      if (!date) continue;
+      const tail = t.slice(pos + date.length, pos + date.length + 230).split(/[.;](?!\d)/)[0];
+      if (
+        !/^\s*,?\s*(?:where|when|on which|from which|and)\s+(?:either party|(?:the )?(?:tenant|lessee))\s+(?:may|can|shall be entitled to)\s+(?:give|serve)\b.{0,85}\bnotice\b/i.test(
+          tail,
+        )
+      )
+        continue;
+      review(page, m.index, pos + date.length + tail.length);
+      noticeTriggers.add(date.value);
+      flags.add(
+        "The stated date concerns giving notice. It does not establish an exit date or a notice cut-off.",
+      );
+    }
+    for (const m of t.matchAll(
+      /(?:^\s*(?:lease\s+)?dated|\b(?:years?|term)\s+(?:starting|commencing)\s+on|\bfirst payment to be made on)\s+(?:the\s+)?/gi,
+    )) {
+      const date = absoluteDate(t.slice(m.index + m[0].length, m.index + m[0].length + 52));
+      if (date) timingAnchors.add(date.value);
+    }
     // Some instruments name the date *after* the value in parentheses.
     // Require the complete date immediately before that label. Do not fill
     // missing handwritten characters from a term start or a nearby year.
@@ -236,6 +266,11 @@ function dateEvidence(pages, grants, hasOwner, flags, dateReview) {
       );
     if (match) add(page, g.start, g.start + match.index + match[0].length, 3);
   }
+  for (const value of noticeTriggers) dates.delete(value);
+  if (noticeTriggers.size && timingAnchors.size > 1)
+    flags.add(
+      "Potentially conflicting dates. Reconcile the lease date, commencement and payment timing in the source.",
+    );
   if (dates.size > 12) {
     flags.add("Numerous dates found. Narrow the scope and verify each individual option.");
     return [];
@@ -324,7 +359,7 @@ function serviceEvidence(pages, grants, flags) {
 // Bound windows to the actual tenant exercise wording. Do not import
 // conditions from a neighbouring landlord grant, concession or later refund.
 const endOfOption =
-  /\b(?:landlord|lessor)'?s?\s+break\s+(?:option|clause|right)|\b(?:landlord|lessor) (?:may|can|is entitled to) (?:end|break|determine|terminate|exercise)|\b(?:if (?:the )?tenant does not exercise|upon termination (?:pursuant|the)|(?:the )?landlord (?:shall|will|must) (?:promptly )?(?:refund|reimburse|repay)|time (?:shall be|is) of the essence|termination of this lease (?:does|shall|will) not affect|rights? of (?:re-?entry|forfeiture)|insurance obligations|rent concession|rent review|contracts? \(rights of third parties\)|forfeiture|service of notices)\b/i;
+  /\b(?:landlord|lessor)'?s?\s+break\s+(?:option|clause|right)|\b(?:landlord|lessor) (?:may|can|is entitled to) (?:end|break|determine|terminate|exercise)|\b(?:if (?:the )?tenant does not exercise|upon termination (?:pursuant|the)|(?:the )?landlord (?:shall|will|must) (?:promptly )?(?:refund|reimburse|repay)|time (?:shall be|is) of the essence|termination of this lease (?:does|shall|will) not affect|rights? of (?:re-?entry|forfeiture)|insurance obligations|\d+\s+(?:the )?(?:tenant|lessee)'?s?\s+covenants|rent concession|rent review|contracts? \(rights of third parties\)|forfeiture|service of notices)\b/i;
 function windows(pages, grants, allGrants, flags) {
   const result = [];
   for (const g of grants) {

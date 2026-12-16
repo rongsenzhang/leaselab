@@ -180,7 +180,7 @@ export function renderResearch(root) {
     <div class="panel model" style="margin:0 0 32px">
       <div class="eyebrow">Lease reader &nbsp; / &nbsp; V4 experiments</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px 36px;margin-top:16px">
-      <div><h3>4 of 8 scopes</h3><p>The first whole-file trial missed two long scans and split two leases. Only two files reached a model. All eight scopes matched on retest. The next two unseen scans yielded one correct scope. Both missed conditions on that first pass.</p></div>
+      <div><h3>4 of 8 scopes</h3><p>The first whole-file trial missed two long scans and split two leases. Only two files reached a model. All eight scopes matched on retest. The next two unseen scans yielded one correct scope. A later land lease and headlease both missed exact boundaries. After review both matched, but 35B still missed one period.</p></div>
       <div><h3>9 → 19 first hits</h3><p>In 29 CUAD contracts with target passages, adding the trained ranker improved first place. On nine older leases it fell from nine to eight. Rules remain the default.</p></div>
       <div><h3>203 → 229 IDs</h3><p>4B LoRA chose more correct IDs out of 300 on synthetic data. Fully correct sets fell from 17 to 13 out of 60. The 35B model achieved 263 correct IDs and 35 complete sets. The adapter remains experimental.</p></div>
       </div>
