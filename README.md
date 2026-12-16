@@ -10,7 +10,7 @@ An independent, AI-assisted research prototype. It uses public historical exhibi
 
 1. In **Decision room** select 260 desks. Toggle the 231 and 235 readings. Then try 270 desks over one and three years. Select **Trade-offs** to compare costs, annual energy and spare capacity.
 2. In **Lease evidence**, open the links to PDF pp. 32, 57 and 58 of the [2025 issuer filing](https://ir.smartkem.com/sec-filings/all-sec-filings/content/0001558370-25-011221/0001558370-25-011221.pdf). Notice service is unverified. Press **See the case on hold**. The initial brief uses a clearly hypothetical exit for illustration.
-3. Choose a PDF to search it in the browser. This resets the fee and exit assumption. On the local edition select one exhibit, run Qwen and review each candidate. Deliberately enter a fee, a hypothetical exit assumption and a note to compare a new scenario. A blank payment and £0 have different meanings.
+3. Choose **Try sample PDF** to replay a saved Qwen run on a fictional two-page lease. Click a quotation to see the page highlight. The replay is bound to the SHA-256 of the included fixture. Or choose your own PDF to search it in the browser. This resets the fee and exit assumption. On the local edition select one exhibit, run Qwen and review each candidate. Deliberately enter a fee, a hypothetical exit assumption and a note to compare a new scenario. A blank payment and £0 have different meanings.
 4. In **Model tests** compare the ridge, generative and policy baselines. The measured results include cases where the simpler method wins.
 
 | Capability | GitHub Pages | Local Apple silicon edition |
@@ -53,6 +53,6 @@ python -m unittest planning.test_pareto tools.test_scan_ocr
 node tests/solve.mjs
 ```
 
-The browser checks above use Node 24. To rerun the saved experiments in a separate Python 3.12 environment, install `research/requirements.txt`, change into `research/` and run `python experiments.py`, `python bdg2.py` and `python sensitivity.py`. See the [experiment notes](research/README_ZH.md) for splits and interpretation. No raw leases, meter readings or model weights are redistributed.
+The browser checks above use Node 24. To rerun the saved experiments in a separate Python 3.12 environment, install `research/requirements.txt`, change into `research/` and run `python experiments.py`, `python bdg2.py` and `python sensitivity.py`. See the [experiment notes](research/README_ZH.md) for splits and interpretation. No third-party lease PDFs, raw meter readings or model weights are redistributed. The two-page training PDF is fictional and can be rebuilt with `python -m tools.fixture` in the MLX environment.
 
 The interface uses locally served [PDF.js](docs/vendor/README.md), [DM Sans](docs/type/dm-sans-OFL.txt) and [Newsreader](docs/type/newsreader-OFL.txt). The sample inputs and measurements are provided for research and demonstration.

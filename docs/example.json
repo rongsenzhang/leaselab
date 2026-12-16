@@ -1,0 +1,203 @@
+{
+  "sha256": "875e8203a3145f65c37d5ad5b88a658989ac4f91edc323bb518de5bdcb4fd1b4",
+  "pages": [
+    1,
+    2
+  ],
+  "sparse": [],
+  "omitted": 0,
+  "retrieved": [
+    "P2.0",
+    "P1.0"
+  ],
+  "hits": {
+    "right": [
+      {
+        "page": 2,
+        "quote": "The Tenant may terminate this lease on the Break Date by giving the Landlord at least nine months' written notice.",
+        "offset": 72,
+        "boxes": [
+          [
+            48.0,
+            220.02000427246094,
+            443.9700012207031,
+            237.88999938964844
+          ],
+          [
+            48.0,
+            240.82000732421875,
+            304.8299865722656,
+            258.69000244140625
+          ]
+        ],
+        "context": "LEASELAB / FICTIONAL EXAMPLE 02 / 02 Early termination 05 Tenant option The Tenant may terminate this lease on the Break Date by giving the Landlord at least nine months' written notice. 06 Conditions The Tenant must give vacant possession of the premises and pay all outstanding rent by the Break Date. 07 One-off sum The break payment is \u00a3",
+        "passage": "P2.0",
+        "method": "direct",
+        "value": "tenant"
+      }
+    ],
+    "timing": [
+      {
+        "page": 1,
+        "quote": "Break Date: 31 March 2028.",
+        "offset": 297,
+        "boxes": [
+          [
+            48.0,
+            358.82000732421875,
+            210.5800018310547,
+            376.69000244140625
+          ]
+        ],
+        "context": "tudio Ltd. The premises are the second floor of Studio House, Example Lane. 02 Defined dates The Term starts on 1 April 2025 and expires on 31 March 2031. Break Date: 31 March 2028. 03 Rent and security Annual rent is \u00a3420,000. The security deposit is \u00a335,000. The deposit is held separately from rent. 04 Reading this example All names",
+        "passage": "P1.0",
+        "method": "direct",
+        "value": "2028-03-31"
+      }
+    ],
+    "notice": [
+      {
+        "page": 2,
+        "quote": "giving the Landlord at least nine months' written notice.",
+        "offset": 129,
+        "boxes": [
+          [
+            388.3299865722656,
+            220.02000427246094,
+            443.9700012207031,
+            237.88999938964844
+          ],
+          [
+            48.0,
+            240.82000732421875,
+            304.8299865722656,
+            258.69000244140625
+          ]
+        ],
+        "context": "LEASELAB / FICTIONAL EXAMPLE 02 / 02 Early termination 05 Tenant option The Tenant may terminate this lease on the Break Date by giving the Landlord at least nine months' written notice. 06 Conditions The Tenant must give vacant possession of the premises and pay all outstanding rent by the Break Date. 07 One-off sum The break payment is \u00a3",
+        "passage": "P2.0",
+        "method": "direct",
+        "value": 9
+      }
+    ],
+    "payment": [
+      {
+        "page": 2,
+        "quote": "The break payment is \u00a382,500 excluding VAT.",
+        "offset": 319,
+        "boxes": [
+          [
+            48.0,
+            456.0199890136719,
+            314.6300048828125,
+            473.8900146484375
+          ]
+        ],
+        "context": "onths' written notice. 06 Conditions The Tenant must give vacant possession of the premises and pay all outstanding rent by the Break Date. 07 One-off sum The break payment is \u00a382,500 excluding VAT. The Tenant must pay this amount to the Landlord by the Break Date. 08 Notices Notices must be delivered by hand to the recipient's registered office. This",
+        "passage": "P2.0",
+        "method": "direct",
+        "purpose": "t possession of the premises and pay all outstanding rent by the Break Date. 07 One-off sum The break payment is \u00a382,500 excluding VAT. The Tenant must pay this amount to ",
+        "value": 82500.0
+      }
+    ],
+    "conditions": [
+      {
+        "page": 2,
+        "quote": "The Tenant must give vacant possession of the premises and pay all outstanding rent by the Break Date.",
+        "offset": 201,
+        "boxes": [
+          [
+            48.0,
+            338.0199890136719,
+            443.239990234375,
+            355.8900146484375
+          ],
+          [
+            48.0,
+            358.82000732421875,
+            252.5,
+            376.69000244140625
+          ]
+        ],
+        "context": "mination 05 Tenant option The Tenant may terminate this lease on the Break Date by giving the Landlord at least nine months' written notice. 06 Conditions The Tenant must give vacant possession of the premises and pay all outstanding rent by the Break Date. 07 One-off sum The break payment is \u00a382,500 excluding VAT. The Tenant must pay this amount to the Landlord by the Break Date. 08 Notices Notices must be d",
+        "passage": "P2.0",
+        "method": "direct"
+      },
+      {
+        "page": 2,
+        "quote": "06 Conditions The Tenant must give vacant possession of the premises and pay all outstanding rent by the Break Date. 07 One-off sum The break payment is \u00a382,500 excluding VAT. The Tenant must pay this amount to the Landlord by the Break Date. 08 Notices Notices must be delivered by hand to the recipient's registered office. This example does not record service or paymen",
+        "offset": 187,
+        "boxes": [
+          [
+            48.0,
+            307.1600036621094,
+            137.35000610351562,
+            323.67999267578125
+          ],
+          [
+            48.0,
+            338.0199890136719,
+            443.239990234375,
+            355.8900146484375
+          ],
+          [
+            48.0,
+            358.82000732421875,
+            252.5,
+            376.69000244140625
+          ],
+          [
+            48.0,
+            425.1600036621094,
+            145.36000061035156,
+            441.67999267578125
+          ],
+          [
+            48.0,
+            456.0199890136719,
+            464.9200134277344,
+            473.8900146484375
+          ],
+          [
+            48.0,
+            476.82000732421875,
+            292.9700012207031,
+            494.69000244140625
+          ],
+          [
+            48.0,
+            543.1599731445312,
+            118.02999877929688,
+            559.6799926757812
+          ],
+          [
+            48.0,
+            574.030029296875,
+            444.989990234375,
+            591.8900146484375
+          ],
+          [
+            48.0,
+            594.8300170898438,
+            336.2799987792969,
+            612.6900024414062
+          ]
+        ],
+        "context": "/ 02 Early termination 05 Tenant option The Tenant may terminate this lease on the Break Date by giving the Landlord at least nine months' written notice. 06 Conditions The Tenant must give vacant possession of the premises and pay all outstanding rent by the Break Date. 07 One-off sum The break payment is \u00a382,500 excluding VAT. The Tenant must pay this amount to the Landlord by the Break Date. 08 Notices Notices must be delivered by hand to the recipient's registered office. This example does not record service or payment. TRAINING COPY / NO LEGAL EFFECT Unsigned software test fixture. Do not use as a lease or legal template.",
+        "passage": "P2.0",
+        "method": "adjacent context"
+      }
+    ]
+  },
+  "values": {
+    "right": "tenant",
+    "timing": "2028-03-31",
+    "notice": 9,
+    "payment": 82500.0
+  },
+  "flags": [],
+  "rejected": [],
+  "model": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+  "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+  "state": "review"
+}

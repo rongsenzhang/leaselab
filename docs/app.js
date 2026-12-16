@@ -7,7 +7,7 @@ const num=x=>x.toLocaleString('en-GB');
 const sample='https://ir.smartkem.com/sec-filings/all-sec-filings/content/0001558370-25-011221/0001558370-25-011221.pdf';
 const base=()=>({a:235,b:168,c:89,years:3,seats:270,fee:105188.50,sim:true,note:'Worked example. Assume timely service and satisfaction of all conditions.'});
 let state=base(),plot=false,source=null,file=null,localToken=null,model=null,epoch=0,job=0,range=null;
-let results;
+let results,fictional=false;
 function navigate(){
  const dest=location.hash.slice(1),page=['research','lease','brief'].includes(dest)?dest:'brief';
  for(const view of document.querySelectorAll('.view'))view.hidden=view.id!==page;
@@ -38,13 +38,13 @@ function refresh(){
  if(!row.feasible)msg=over+(row.status==='hold'?'Moves are on hold. '+(fee===null?'The one-off fee is unknown.':'Review notice and exit conditions first.'):'Test a different layout or reduce peak demand.');
  else if(seats===350)msg='Staying keeps '+row.margin+' places below the planning limit at A. No move cost or break payment applies.';
  else if(row.status==='dominated')msg='Within the limit, but '+row.dominated_by.join(' and ')+' desks perform at least as well on every objective and better on one or more.';
- else msg='At '+a+' people, '+seats+' desks leave '+row.margin+' spare below the 90% limit. '+(row.saving_gbp>=0?'Modelled saving of ':'Extra cost of ')+money(Math.abs(row.saving_gbp),0)+' over '+years+' year'+(years>1?'s':'')+'.';
+ else msg='At '+a+' people, '+seats+' desks leave '+row.margin+' spare below the 90% limit. '+(row.saving_gbp>=0?'Modelled saving of ':'Extra cost of ')+money(Math.abs(row.saving_gbp))+' over '+years+' year'+(years>1?'s':'')+'.';
  text('verdict',msg);
  document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.a===a));
  document.querySelectorAll('[data-y]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.y===years));
  text('gate',live?'Hypothetical ↗':'On hold ↗');
  el('gate').classList.toggle('hold',!live);
- text('customNote',source?'Private PDF · pp. '+range.join('–')+' · '+(live?'Manual scenario only. '+note:'No fee or legal clearance is imported automatically.'):(fee!==105188.50?'Edited fee · '+(fee===null?'Unknown':money(fee))+' · '+note:''));
+ text('customNote',source&&range[0]===0?'Choose a valid PDF range on Lease evidence. Previous assumptions cleared.':source?(fictional?'Fictional sample · pp. ':'Private PDF · pp. ')+range.join('–')+' · '+(live?'Manual scenario only. '+note:'No fee or legal clearance is imported automatically.'):(fee!==105188.50?'Edited fee · '+(fee===null?'Unknown':money(fee))+' · '+note:''));
  document.querySelector('.quiet').firstChild.nodeValue=source?'Review source ':'Trace the fee ';
  text('explain',frontier.length+' of 5 layouts on the Pareto frontier · '+years+'-year comparison against staying');
  el('list').hidden=plot;el('chart').hidden=!plot;
@@ -60,7 +60,7 @@ function refresh(){
  '<p>Marker at 90% of desks. Site A needs at least '+results.min_desks_a+' desks for this peak.</p><hr><p>'+(row.pareto?'Frontier member. No eligible alternative improves one objective without worsening another.':row.reason+'.')+'</p>';
  const yearly=row.annual_non_electric_gbp+row.annual_electricity_kwh*.25;
  el('arithmetic').innerHTML='<p>At 11:35 UTC, the first extract showed 231 people at A at 11:00. A correction received at 11:41 replaced that count with 235. The other simultaneous readings were 168 and 89. The 244 preset is a stress test. You can change all three counts in Edit assumptions.</p><p>Each site must stay at or below 90% of desks, rounded down. This is a synthetic operating buffer. The sites cannot share capacity. A 260-desk office allows 234 people, so the correction can reverse a decision.</p><p><b>'+seats+' desks</b> · '+money(row.annual_non_electric_gbp,0)+' per year plus '+num(row.annual_electricity_kwh)+' kWh at £0.25 per kWh gives '+money(yearly,0)+' per year. Over '+years+' years add '+money(row.one_off_gbp,0)+' to move and '+(seats===350?'no fee':fee===null?'an unknown fee':money(fee)+' as a break payment')+'. Modelled cost at A is '+money(row.cost_gbp)+'. Site B and C costs are held constant. Totals are undiscounted and exclude VAT and unspecified exit costs.</p><p>All layouts and workplace counts are synthetic. The worked case uses an illustrative fee from a separate public filing. No actual saving or legal entitlement is established.</p><p id="auditLine"></p>';
- text('auditLine',(live?'Hypothetical · ':'Review required · ')+(source?'Private source '+source.hash.slice(0,12)+' · pp. '+range.join('–'):'SmartKem public example')+' · '+note);
+ text('auditLine',(live?'Hypothetical · ':'Review required · ')+(source?(fictional?'Fictional source ':'Private source ')+source.hash.slice(0,12)+' · pp. '+range.join('–'):'SmartKem public example')+' · '+note);
 }
 function drawPlot(rows,selected){
  const priced=rows.filter(r=>r.cost_gbp!==null);
@@ -90,8 +90,10 @@ function edit(){
  f.note.required=state.sim;
  f.sim.onchange=()=>{f.note.required=f.sim.checked;f.note.setCustomValidity('')};
  f.note.oninput=()=>f.note.setCustomValidity('');
- text('binding',source?'Private PDF · '+source.hash.slice(0,12)+' · pp. '+range.join('–')+' · use only as a hypothetical mapping to A.':'Synthetic peak counts across three sites. Site A is the only location that can change size.');
+ text('binding',source?(fictional?'Fictional sample · ':'Private PDF · ')+source.hash.slice(0,12)+' · pp. '+range.join('–')+' · use only as a hypothetical mapping to A.':'Synthetic peak counts across three sites. Site A is the only location that can change size.');
  text('feeNote',source?(model?.values?.payment!==undefined?'Local candidate '+money(model.values.payment)+'. Check the page and type a reviewed scenario value.':'A different PDF does not inherit the worked example fee.'):'The worked example uses £105,188.50 excluding VAT. Review the source on the Lease evidence tab.');
+ el('copyFee').hidden=model?.values?.payment===undefined;
+ el('copyFee').onclick=()=>{f.fee.value=model.values.payment;f.fee.focus()};
  el('editor').showModal();
 }
 el('adjust').onclick=el('gate').onclick=el('linkDoc').onclick=edit;
@@ -116,6 +118,7 @@ el('plotToggle').onclick=()=>{plot=true;refresh()};
 el('reset').onclick=()=>{plot=false;state=source?{...base(),fee:null,sim:false,note:''}:base();refresh()};
 el('print').onclick=()=>{el('arithmetic').parentElement.open=true;window.print()};
 el('download').onclick=()=>{
+ if(source&&!rangeFromForm()){go('lease');return}
  const a=document.createElement('a');
  const data={type:'Hypothetical only. No authorisation.',source:source?{sha256:source.hash,pages:range}:{url:sample,pages:[27,80]},selected:state.seats,scenario_note:state.note,...results};
  a.download='lease-scenario.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
@@ -157,7 +160,7 @@ function clearModel(){
 function clearSource(){
  epoch++;clearModel();
  const prior=source;
- source=null;file=null;range=null;
+ source=null;file=null;range=null;fictional=false;
  el('reading').hidden=true;el('example').hidden=false;
  el('paper').width=0;
  for(const id of ['hits','pdfState','meta','filename','modelState'])text(id,'');
@@ -168,7 +171,16 @@ el('closeDoc').onclick=()=>{
  clearSource();state={...base(),fee:null,sim:false,note:''};refresh();
  text('pdfState','Removed from this session. Review the public example below or choose another file. Reset restores the worked example.');
 };
-async function readFile(f){
+el('tryFile').onclick=async()=>{
+ const attempt=epoch;
+ try{
+  const [pdf,res]=await Promise.all([fetch('./example.pdf'),fetch('./example.json')]);
+  if(!pdf.ok||!res.ok)throw Error();
+  const raw=await pdf.arrayBuffer(),saved=await res.json();
+  if(attempt===epoch)await readFile(new File([raw],'Willow Studio · fictional lease.pdf',{type:'application/pdf'}),saved);
+ }catch{if(attempt===epoch)text('pdfState','Unable to load the example. Please try again.')}
+};
+async function readFile(f,saved=null){
  clearSource();refresh();
  const gen=epoch;
  text('pdfState','Opening document on this device…');
@@ -185,6 +197,12 @@ async function readFile(f){
   for(const k of ['start','end','pageNum'])el(k).max=doc.pages;
   el('start').value=1;el('end').value=doc.pages;
   text('pdfState','A new PDF clears previous assumptions. Search returns up to 80 passages across the document.');
+  if(saved&&saved.sha256===doc.hash&&saved.pages.join()===range.join()){
+   fictional=true;
+   model=saved;
+   text('pdfState','Fictional two-page example. Click an evidence card to highlight the original quotation.');
+   text('modelState','Saved local Qwen run · '+saved.values.right+' · '+saved.values.timing+' · '+saved.values.notice+' months · '+money(saved.values.payment)+' excluding VAT. Review the original and set a hypothetical fee to compare layouts.');
+  }
   showHits();refresh();
  }catch(e){if(gen===epoch)text('pdfState','Unable to review this PDF. '+e.message)}
 }
@@ -237,8 +255,7 @@ function showHits(){
  }
  if(model){
   for(const [k,hits] of Object.entries(model.hits))for(const h of hits){
-   const term=terms.find(t=>t.page===h.page&&t.text.toLowerCase().includes(h.quote.slice(0,24).toLowerCase()));
-   add(term||{page:h.page},k+' · '+(h.summary_only?'summary only':h.method),h.quote);
+   add({page:h.page,sourceBoxes:h.boxes},k+' · '+(h.summary_only?'summary only':h.method),h.quote);
   }
  }
  for(const h of terms)add(h,h.term,h.text);

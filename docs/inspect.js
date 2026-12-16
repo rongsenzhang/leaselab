@@ -188,7 +188,24 @@ async function read(data, progress) {
         if (closed || drawing.get(canvas) !== ticket) return;
         const row = best.find(r => r.hit === hit) ?? best.find(r =>
           r.hit.page === hit.page && r.hit.term === hit.term && r.hit.text === hit.text);
-        if (row) highlight(ctx, viewport, row.boxes);
+        if (Array.isArray(hit.sourceBoxes)) {
+          // PyMuPDF locates unrotated words from the top left of the crop
+          // box. Convert to PDF coordinates before applying viewport rotation.
+          const [left,,,top] = page.view;
+          ctx.save();
+          ctx.globalCompositeOperation = "multiply";
+          ctx.fillStyle = "rgba(255, 218, 49, .62)";
+          for (const [l,t,r,b] of hit.sourceBoxes) {
+            const [a,c0,c,d,e,f] = viewport.transform;
+            const fromSource = (px, py) => {
+              const x = left + px / page.userUnit, y = top - py / page.userUnit;
+              return [a*x + c*y + e, c0*x + d*y + f];
+            };
+            const [x,y] = fromSource(l,t), [u,v] = fromSource(r,b);
+            ctx.fillRect(Math.min(x,u)-1, Math.min(y,v)-1, Math.abs(u-x)+2, Math.abs(v-y)+2);
+          }
+          ctx.restore();
+        } else if (row) highlight(ctx, viewport, row.boxes);
       } catch (error) {
         if (!closed && drawing.get(canvas) === ticket && error.name !== "RenderingCancelledException") throw error;
       } finally {

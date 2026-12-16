@@ -52,7 +52,7 @@
 </section>
 <section id="lease" class="view" hidden>
 <div class="intro"><div class="eyebrow">01 &nbsp; / &nbsp; Source review</div><h1>Check the lease.</h1><p>Trace a term back to the page. Keep contractual evidence separate from planning assumptions.</p></div>
-<div class="panel drop" id="drop"><div><b id="mode">Browser search · PDF.js</b><p id="modeText">Open an English PDF to search and highlight pages on this device. Run the local Mac edition for Qwen inference.</p></div><button id="choose" class="primary">Choose PDF &nbsp; ↑</button></div>
+<div class="panel drop" id="drop"><div><b id="mode">Browser search · PDF.js</b><p id="modeText">Open an English PDF to search and highlight pages on this device. Run the local Mac edition for Qwen inference.</p></div><div class="flex" style="gap:10px;flex-wrap:wrap"><button id="tryFile" class="outline">Try sample PDF</button><button id="choose" class="primary">Choose PDF &nbsp; ↑</button></div></div>
 <div id="pdfState" role="status"></div>
 <div id="reading" hidden>
 <div class="sectionHead"><div><h2 id="filename"></h2><p id="meta"></p></div><button class="outline" id="closeDoc">Remove PDF</button></div>
@@ -79,7 +79,7 @@
 <p id="binding"></p>
 <div class="fields"><label>Site A<input type="number" required min="0" max="999" name="a"></label><label>Site B<input type="number" required min="0" max="999" name="b"></label><label>Site C<input type="number" required min="0" max="999" name="c"></label></div>
 <label>One-off break payment (£)<input type="number" min="0" max="100000000" step=".01" name="fee" placeholder="Unknown · keep moves on hold"></label>
-<p id="feeNote"></p>
+<p id="feeNote"></p><button type="button" class="outline" id="copyFee" hidden>Use candidate as an assumption</button>
 <label class="check"><input type="checkbox" name="sim">Assume a valid exit for this hypothetical comparison</label>
 <label>Reason or scenario note<input name="note" maxlength="240" placeholder="Explain any hypothetical inputs"></label>
 <p>Leaving the payment blank keeps all moves on hold. Enter zero only as a deliberate assumption. No legal action is taken.</p>

@@ -188,3 +188,5 @@ header,.bottomActions,.board,.scene .flex,.mapCaption,.segments,button.reset,.dr
 }
 
 #hits.empty{padding:12px 18px;color:var(--muted)}
+
+.drop>div:first-child{flex:1}.drop>div:last-child{flex-shrink:0}#copyFee{margin-top:8px;font-size:12px;padding:6px 11px}.hit.on{box-shadow:inset 3px 0 #497953}.hit.on p{color:#173b2c}
