@@ -1,0 +1,1020 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "price_pence": 25,
+  "limit_pct": 90,
+  "fixed_desks": {
+    "B": 200,
+    "C": 100
+  },
+  "options": [
+    {
+      "capacity_a": 350,
+      "annual_non_electric_gbp": 1400000,
+      "annual_electricity_kwh": 500000,
+      "one_off_gbp": 0,
+      "extra": false
+    },
+    {
+      "capacity_a": 260,
+      "annual_non_electric_gbp": 1190000,
+      "annual_electricity_kwh": 400000,
+      "one_off_gbp": 300000,
+      "extra": false
+    },
+    {
+      "capacity_a": 270,
+      "annual_non_electric_gbp": 1235000,
+      "annual_electricity_kwh": 420000,
+      "one_off_gbp": 300000,
+      "extra": false
+    },
+    {
+      "capacity_a": 265,
+      "annual_non_electric_gbp": 1240000,
+      "annual_electricity_kwh": 450000,
+      "one_off_gbp": 325000,
+      "extra": true
+    },
+    {
+      "capacity_a": 285,
+      "annual_non_electric_gbp": 1280000,
+      "annual_electricity_kwh": 350000,
+      "one_off_gbp": 410000,
+      "extra": true
+    }
+  ],
+  "objectives": {
+    "cost_pence": "min",
+    "annual_electricity_kwh": "min",
+    "margin": "max"
+  },
+  "scope": "Site A cash and electricity only. Separate site limits. No transfers. Undiscounted.",
+  "warning": "All options are synthetic. Values on hold are conditional. Frontier membership does not authorise action.",
+  "cases": {
+    "pending": {
+      "inputs": {
+        "peak_a": 235,
+        "peak_b": 168,
+        "peak_c": 89,
+        "lease_ok": false,
+        "break_payment_gbp": 105188.5,
+        "horizon_years": 3.0
+      },
+      "min_desks_a": 262,
+      "rows": [
+        {
+          "capacity_a": 350,
+          "annual_non_electric_gbp": 1400000,
+          "annual_electricity_kwh": 500000,
+          "one_off_gbp": 0,
+          "extra": false,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 650,
+          "limit_a": 315,
+          "margin": 80,
+          "margins": {
+            "A": 80,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 67.1,
+          "utilisation_all_pct": 75.7,
+          "cost_pence": 457500000,
+          "cost_gbp": 4575000.0,
+          "feasible": true,
+          "status": "frontier",
+          "reason": "No eligible option improves one objective without worsening another",
+          "pareto": true,
+          "dominated_by": [],
+          "saving_gbp": 0.0
+        },
+        {
+          "capacity_a": 260,
+          "annual_non_electric_gbp": 1190000,
+          "annual_electricity_kwh": 400000,
+          "one_off_gbp": 300000,
+          "extra": false,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 560,
+          "limit_a": 234,
+          "margin": -1,
+          "margins": {
+            "A": -1,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [
+            "A"
+          ],
+          "utilisation_a_pct": 90.4,
+          "utilisation_all_pct": 87.9,
+          "cost_pence": 427518850,
+          "cost_gbp": 4275188.5,
+          "feasible": false,
+          "status": "hold",
+          "reason": "Lease evidence needs review. Above planning limit at A",
+          "pareto": false,
+          "dominated_by": [],
+          "saving_gbp": 299811.5
+        },
+        {
+          "capacity_a": 270,
+          "annual_non_electric_gbp": 1235000,
+          "annual_electricity_kwh": 420000,
+          "one_off_gbp": 300000,
+          "extra": false,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 570,
+          "limit_a": 243,
+          "margin": 8,
+          "margins": {
+            "A": 8,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 87.0,
+          "utilisation_all_pct": 86.3,
+          "cost_pence": 442518850,
+          "cost_gbp": 4425188.5,
+          "feasible": false,
+          "status": "hold",
+          "reason": "Lease evidence needs review",
+          "pareto": false,
+          "dominated_by": [],
+          "saving_gbp": 149811.5
+        },
+        {
+          "capacity_a": 265,
+          "annual_non_electric_gbp": 1240000,
+          "annual_electricity_kwh": 450000,
+          "one_off_gbp": 325000,
+          "extra": true,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 565,
+          "limit_a": 238,
+          "margin": 3,
+          "margins": {
+            "A": 3,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 88.7,
+          "utilisation_all_pct": 87.1,
+          "cost_pence": 448768850,
+          "cost_gbp": 4487688.5,
+          "feasible": false,
+          "status": "hold",
+          "reason": "Lease evidence needs review",
+          "pareto": false,
+          "dominated_by": [],
+          "saving_gbp": 87311.5
+        },
+        {
+          "capacity_a": 285,
+          "annual_non_electric_gbp": 1280000,
+          "annual_electricity_kwh": 350000,
+          "one_off_gbp": 410000,
+          "extra": true,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 585,
+          "limit_a": 256,
+          "margin": 21,
+          "margins": {
+            "A": 21,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 82.5,
+          "utilisation_all_pct": 84.1,
+          "cost_pence": 461768850,
+          "cost_gbp": 4617688.5,
+          "feasible": false,
+          "status": "hold",
+          "reason": "Lease evidence needs review",
+          "pareto": false,
+          "dominated_by": [],
+          "saving_gbp": -42688.5
+        }
+      ],
+      "frontier": [
+        350
+      ]
+    },
+    "before": {
+      "inputs": {
+        "peak_a": 231,
+        "peak_b": 168,
+        "peak_c": 89,
+        "lease_ok": true,
+        "break_payment_gbp": 105188.5,
+        "horizon_years": 3.0
+      },
+      "min_desks_a": 257,
+      "rows": [
+        {
+          "capacity_a": 350,
+          "annual_non_electric_gbp": 1400000,
+          "annual_electricity_kwh": 500000,
+          "one_off_gbp": 0,
+          "extra": false,
+          "peak_a": 231,
+          "peak_all": 488,
+          "capacity_all": 650,
+          "limit_a": 315,
+          "margin": 84,
+          "margins": {
+            "A": 84,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 66.0,
+          "utilisation_all_pct": 75.1,
+          "cost_pence": 457500000,
+          "cost_gbp": 4575000.0,
+          "feasible": true,
+          "status": "frontier",
+          "reason": "No eligible option improves one objective without worsening another",
+          "pareto": true,
+          "dominated_by": [],
+          "saving_gbp": 0.0
+        },
+        {
+          "capacity_a": 260,
+          "annual_non_electric_gbp": 1190000,
+          "annual_electricity_kwh": 400000,
+          "one_off_gbp": 300000,
+          "extra": false,
+          "peak_a": 231,
+          "peak_all": 488,
+          "capacity_all": 560,
+          "limit_a": 234,
+          "margin": 3,
+          "margins": {
+            "A": 3,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 88.8,
+          "utilisation_all_pct": 87.1,
+          "cost_pence": 427518850,
+          "cost_gbp": 4275188.5,
+          "feasible": true,
+          "status": "frontier",
+          "reason": "No eligible option improves one objective without worsening another",
+          "pareto": true,
+          "dominated_by": [],
+          "saving_gbp": 299811.5
+        },
+        {
+          "capacity_a": 270,
+          "annual_non_electric_gbp": 1235000,
+          "annual_electricity_kwh": 420000,
+          "one_off_gbp": 300000,
+          "extra": false,
+          "peak_a": 231,
+          "peak_all": 488,
+          "capacity_all": 570,
+          "limit_a": 243,
+          "margin": 12,
+          "margins": {
+            "A": 12,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 85.6,
+          "utilisation_all_pct": 85.6,
+          "cost_pence": 442518850,
+          "cost_gbp": 4425188.5,
+          "feasible": true,
+          "status": "frontier",
+          "reason": "No eligible option improves one objective without worsening another",
+          "pareto": true,
+          "dominated_by": [],
+          "saving_gbp": 149811.5
+        },
+        {
+          "capacity_a": 265,
+          "annual_non_electric_gbp": 1240000,
+          "annual_electricity_kwh": 450000,
+          "one_off_gbp": 325000,
+          "extra": true,
+          "peak_a": 231,
+          "peak_all": 488,
+          "capacity_all": 565,
+          "limit_a": 238,
+          "margin": 7,
+          "margins": {
+            "A": 7,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 87.2,
+          "utilisation_all_pct": 86.4,
+          "cost_pence": 448768850,
+          "cost_gbp": 4487688.5,
+          "feasible": true,
+          "status": "dominated",
+          "reason": "Dominated by 270",
+          "pareto": false,
+          "dominated_by": [
+            270
+          ],
+          "saving_gbp": 87311.5
+        },
+        {
+          "capacity_a": 285,
+          "annual_non_electric_gbp": 1280000,
+          "annual_electricity_kwh": 350000,
+          "one_off_gbp": 410000,
+          "extra": true,
+          "peak_a": 231,
+          "peak_all": 488,
+          "capacity_all": 585,
+          "limit_a": 256,
+          "margin": 25,
+          "margins": {
+            "A": 25,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 81.1,
+          "utilisation_all_pct": 83.4,
+          "cost_pence": 461768850,
+          "cost_gbp": 4617688.5,
+          "feasible": true,
+          "status": "frontier",
+          "reason": "No eligible option improves one objective without worsening another",
+          "pareto": true,
+          "dominated_by": [],
+          "saving_gbp": -42688.5
+        }
+      ],
+      "frontier": [
+        260,
+        270,
+        285,
+        350
+      ]
+    },
+    "after": {
+      "inputs": {
+        "peak_a": 235,
+        "peak_b": 168,
+        "peak_c": 89,
+        "lease_ok": true,
+        "break_payment_gbp": 105188.5,
+        "horizon_years": 3.0
+      },
+      "min_desks_a": 262,
+      "rows": [
+        {
+          "capacity_a": 350,
+          "annual_non_electric_gbp": 1400000,
+          "annual_electricity_kwh": 500000,
+          "one_off_gbp": 0,
+          "extra": false,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 650,
+          "limit_a": 315,
+          "margin": 80,
+          "margins": {
+            "A": 80,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 67.1,
+          "utilisation_all_pct": 75.7,
+          "cost_pence": 457500000,
+          "cost_gbp": 4575000.0,
+          "feasible": true,
+          "status": "frontier",
+          "reason": "No eligible option improves one objective without worsening another",
+          "pareto": true,
+          "dominated_by": [],
+          "saving_gbp": 0.0
+        },
+        {
+          "capacity_a": 260,
+          "annual_non_electric_gbp": 1190000,
+          "annual_electricity_kwh": 400000,
+          "one_off_gbp": 300000,
+          "extra": false,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 560,
+          "limit_a": 234,
+          "margin": -1,
+          "margins": {
+            "A": -1,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [
+            "A"
+          ],
+          "utilisation_a_pct": 90.4,
+          "utilisation_all_pct": 87.9,
+          "cost_pence": 427518850,
+          "cost_gbp": 4275188.5,
+          "feasible": false,
+          "status": "over_limit",
+          "reason": "Above planning limit at A",
+          "pareto": false,
+          "dominated_by": [],
+          "saving_gbp": 299811.5
+        },
+        {
+          "capacity_a": 270,
+          "annual_non_electric_gbp": 1235000,
+          "annual_electricity_kwh": 420000,
+          "one_off_gbp": 300000,
+          "extra": false,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 570,
+          "limit_a": 243,
+          "margin": 8,
+          "margins": {
+            "A": 8,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 87.0,
+          "utilisation_all_pct": 86.3,
+          "cost_pence": 442518850,
+          "cost_gbp": 4425188.5,
+          "feasible": true,
+          "status": "frontier",
+          "reason": "No eligible option improves one objective without worsening another",
+          "pareto": true,
+          "dominated_by": [],
+          "saving_gbp": 149811.5
+        },
+        {
+          "capacity_a": 265,
+          "annual_non_electric_gbp": 1240000,
+          "annual_electricity_kwh": 450000,
+          "one_off_gbp": 325000,
+          "extra": true,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 565,
+          "limit_a": 238,
+          "margin": 3,
+          "margins": {
+            "A": 3,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 88.7,
+          "utilisation_all_pct": 87.1,
+          "cost_pence": 448768850,
+          "cost_gbp": 4487688.5,
+          "feasible": true,
+          "status": "dominated",
+          "reason": "Dominated by 270",
+          "pareto": false,
+          "dominated_by": [
+            270
+          ],
+          "saving_gbp": 87311.5
+        },
+        {
+          "capacity_a": 285,
+          "annual_non_electric_gbp": 1280000,
+          "annual_electricity_kwh": 350000,
+          "one_off_gbp": 410000,
+          "extra": true,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 585,
+          "limit_a": 256,
+          "margin": 21,
+          "margins": {
+            "A": 21,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 82.5,
+          "utilisation_all_pct": 84.1,
+          "cost_pence": 461768850,
+          "cost_gbp": 4617688.5,
+          "feasible": true,
+          "status": "frontier",
+          "reason": "No eligible option improves one objective without worsening another",
+          "pareto": true,
+          "dominated_by": [],
+          "saving_gbp": -42688.5
+        }
+      ],
+      "frontier": [
+        270,
+        285,
+        350
+      ]
+    },
+    "short": {
+      "inputs": {
+        "peak_a": 235,
+        "peak_b": 168,
+        "peak_c": 89,
+        "lease_ok": true,
+        "break_payment_gbp": 105188.5,
+        "horizon_years": 1.0
+      },
+      "min_desks_a": 262,
+      "rows": [
+        {
+          "capacity_a": 350,
+          "annual_non_electric_gbp": 1400000,
+          "annual_electricity_kwh": 500000,
+          "one_off_gbp": 0,
+          "extra": false,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 650,
+          "limit_a": 315,
+          "margin": 80,
+          "margins": {
+            "A": 80,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 67.1,
+          "utilisation_all_pct": 75.7,
+          "cost_pence": 152500000,
+          "cost_gbp": 1525000.0,
+          "feasible": true,
+          "status": "frontier",
+          "reason": "No eligible option improves one objective without worsening another",
+          "pareto": true,
+          "dominated_by": [],
+          "saving_gbp": 0.0
+        },
+        {
+          "capacity_a": 260,
+          "annual_non_electric_gbp": 1190000,
+          "annual_electricity_kwh": 400000,
+          "one_off_gbp": 300000,
+          "extra": false,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 560,
+          "limit_a": 234,
+          "margin": -1,
+          "margins": {
+            "A": -1,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [
+            "A"
+          ],
+          "utilisation_a_pct": 90.4,
+          "utilisation_all_pct": 87.9,
+          "cost_pence": 169518850,
+          "cost_gbp": 1695188.5,
+          "feasible": false,
+          "status": "over_limit",
+          "reason": "Above planning limit at A",
+          "pareto": false,
+          "dominated_by": [],
+          "saving_gbp": -170188.5
+        },
+        {
+          "capacity_a": 270,
+          "annual_non_electric_gbp": 1235000,
+          "annual_electricity_kwh": 420000,
+          "one_off_gbp": 300000,
+          "extra": false,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 570,
+          "limit_a": 243,
+          "margin": 8,
+          "margins": {
+            "A": 8,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 87.0,
+          "utilisation_all_pct": 86.3,
+          "cost_pence": 174518850,
+          "cost_gbp": 1745188.5,
+          "feasible": true,
+          "status": "frontier",
+          "reason": "No eligible option improves one objective without worsening another",
+          "pareto": true,
+          "dominated_by": [],
+          "saving_gbp": -220188.5
+        },
+        {
+          "capacity_a": 265,
+          "annual_non_electric_gbp": 1240000,
+          "annual_electricity_kwh": 450000,
+          "one_off_gbp": 325000,
+          "extra": true,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 565,
+          "limit_a": 238,
+          "margin": 3,
+          "margins": {
+            "A": 3,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 88.7,
+          "utilisation_all_pct": 87.1,
+          "cost_pence": 178268850,
+          "cost_gbp": 1782688.5,
+          "feasible": true,
+          "status": "dominated",
+          "reason": "Dominated by 270",
+          "pareto": false,
+          "dominated_by": [
+            270
+          ],
+          "saving_gbp": -257688.5
+        },
+        {
+          "capacity_a": 285,
+          "annual_non_electric_gbp": 1280000,
+          "annual_electricity_kwh": 350000,
+          "one_off_gbp": 410000,
+          "extra": true,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 585,
+          "limit_a": 256,
+          "margin": 21,
+          "margins": {
+            "A": 21,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 82.5,
+          "utilisation_all_pct": 84.1,
+          "cost_pence": 188268850,
+          "cost_gbp": 1882688.5,
+          "feasible": true,
+          "status": "frontier",
+          "reason": "No eligible option improves one objective without worsening another",
+          "pareto": true,
+          "dominated_by": [],
+          "saving_gbp": -357688.5
+        }
+      ],
+      "frontier": [
+        270,
+        285,
+        350
+      ]
+    },
+    "unknown_fee": {
+      "inputs": {
+        "peak_a": 235,
+        "peak_b": 168,
+        "peak_c": 89,
+        "lease_ok": true,
+        "break_payment_gbp": null,
+        "horizon_years": 3.0
+      },
+      "min_desks_a": 262,
+      "rows": [
+        {
+          "capacity_a": 350,
+          "annual_non_electric_gbp": 1400000,
+          "annual_electricity_kwh": 500000,
+          "one_off_gbp": 0,
+          "extra": false,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 650,
+          "limit_a": 315,
+          "margin": 80,
+          "margins": {
+            "A": 80,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 67.1,
+          "utilisation_all_pct": 75.7,
+          "cost_pence": 457500000,
+          "cost_gbp": 4575000.0,
+          "feasible": true,
+          "status": "frontier",
+          "reason": "No eligible option improves one objective without worsening another",
+          "pareto": true,
+          "dominated_by": [],
+          "saving_gbp": 0.0
+        },
+        {
+          "capacity_a": 260,
+          "annual_non_electric_gbp": 1190000,
+          "annual_electricity_kwh": 400000,
+          "one_off_gbp": 300000,
+          "extra": false,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 560,
+          "limit_a": 234,
+          "margin": -1,
+          "margins": {
+            "A": -1,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [
+            "A"
+          ],
+          "utilisation_a_pct": 90.4,
+          "utilisation_all_pct": 87.9,
+          "cost_pence": null,
+          "cost_gbp": null,
+          "feasible": false,
+          "status": "hold",
+          "reason": "Break payment unknown. Above planning limit at A",
+          "pareto": false,
+          "dominated_by": [],
+          "saving_gbp": null
+        },
+        {
+          "capacity_a": 270,
+          "annual_non_electric_gbp": 1235000,
+          "annual_electricity_kwh": 420000,
+          "one_off_gbp": 300000,
+          "extra": false,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 570,
+          "limit_a": 243,
+          "margin": 8,
+          "margins": {
+            "A": 8,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 87.0,
+          "utilisation_all_pct": 86.3,
+          "cost_pence": null,
+          "cost_gbp": null,
+          "feasible": false,
+          "status": "hold",
+          "reason": "Break payment unknown",
+          "pareto": false,
+          "dominated_by": [],
+          "saving_gbp": null
+        },
+        {
+          "capacity_a": 265,
+          "annual_non_electric_gbp": 1240000,
+          "annual_electricity_kwh": 450000,
+          "one_off_gbp": 325000,
+          "extra": true,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 565,
+          "limit_a": 238,
+          "margin": 3,
+          "margins": {
+            "A": 3,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 88.7,
+          "utilisation_all_pct": 87.1,
+          "cost_pence": null,
+          "cost_gbp": null,
+          "feasible": false,
+          "status": "hold",
+          "reason": "Break payment unknown",
+          "pareto": false,
+          "dominated_by": [],
+          "saving_gbp": null
+        },
+        {
+          "capacity_a": 285,
+          "annual_non_electric_gbp": 1280000,
+          "annual_electricity_kwh": 350000,
+          "one_off_gbp": 410000,
+          "extra": true,
+          "peak_a": 235,
+          "peak_all": 492,
+          "capacity_all": 585,
+          "limit_a": 256,
+          "margin": 21,
+          "margins": {
+            "A": 21,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 82.5,
+          "utilisation_all_pct": 84.1,
+          "cost_pence": null,
+          "cost_gbp": null,
+          "feasible": false,
+          "status": "hold",
+          "reason": "Break payment unknown",
+          "pareto": false,
+          "dominated_by": [],
+          "saving_gbp": null
+        }
+      ],
+      "frontier": [
+        350
+      ]
+    },
+    "stress": {
+      "inputs": {
+        "peak_a": 244,
+        "peak_b": 168,
+        "peak_c": 89,
+        "lease_ok": true,
+        "break_payment_gbp": 105188.5,
+        "horizon_years": 3.0
+      },
+      "min_desks_a": 272,
+      "rows": [
+        {
+          "capacity_a": 350,
+          "annual_non_electric_gbp": 1400000,
+          "annual_electricity_kwh": 500000,
+          "one_off_gbp": 0,
+          "extra": false,
+          "peak_a": 244,
+          "peak_all": 501,
+          "capacity_all": 650,
+          "limit_a": 315,
+          "margin": 71,
+          "margins": {
+            "A": 71,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 69.7,
+          "utilisation_all_pct": 77.1,
+          "cost_pence": 457500000,
+          "cost_gbp": 4575000.0,
+          "feasible": true,
+          "status": "frontier",
+          "reason": "No eligible option improves one objective without worsening another",
+          "pareto": true,
+          "dominated_by": [],
+          "saving_gbp": 0.0
+        },
+        {
+          "capacity_a": 260,
+          "annual_non_electric_gbp": 1190000,
+          "annual_electricity_kwh": 400000,
+          "one_off_gbp": 300000,
+          "extra": false,
+          "peak_a": 244,
+          "peak_all": 501,
+          "capacity_all": 560,
+          "limit_a": 234,
+          "margin": -10,
+          "margins": {
+            "A": -10,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [
+            "A"
+          ],
+          "utilisation_a_pct": 93.8,
+          "utilisation_all_pct": 89.5,
+          "cost_pence": 427518850,
+          "cost_gbp": 4275188.5,
+          "feasible": false,
+          "status": "over_limit",
+          "reason": "Above planning limit at A",
+          "pareto": false,
+          "dominated_by": [],
+          "saving_gbp": 299811.5
+        },
+        {
+          "capacity_a": 270,
+          "annual_non_electric_gbp": 1235000,
+          "annual_electricity_kwh": 420000,
+          "one_off_gbp": 300000,
+          "extra": false,
+          "peak_a": 244,
+          "peak_all": 501,
+          "capacity_all": 570,
+          "limit_a": 243,
+          "margin": -1,
+          "margins": {
+            "A": -1,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [
+            "A"
+          ],
+          "utilisation_a_pct": 90.4,
+          "utilisation_all_pct": 87.9,
+          "cost_pence": 442518850,
+          "cost_gbp": 4425188.5,
+          "feasible": false,
+          "status": "over_limit",
+          "reason": "Above planning limit at A",
+          "pareto": false,
+          "dominated_by": [],
+          "saving_gbp": 149811.5
+        },
+        {
+          "capacity_a": 265,
+          "annual_non_electric_gbp": 1240000,
+          "annual_electricity_kwh": 450000,
+          "one_off_gbp": 325000,
+          "extra": true,
+          "peak_a": 244,
+          "peak_all": 501,
+          "capacity_all": 565,
+          "limit_a": 238,
+          "margin": -6,
+          "margins": {
+            "A": -6,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [
+            "A"
+          ],
+          "utilisation_a_pct": 92.1,
+          "utilisation_all_pct": 88.7,
+          "cost_pence": 448768850,
+          "cost_gbp": 4487688.5,
+          "feasible": false,
+          "status": "over_limit",
+          "reason": "Above planning limit at A",
+          "pareto": false,
+          "dominated_by": [],
+          "saving_gbp": 87311.5
+        },
+        {
+          "capacity_a": 285,
+          "annual_non_electric_gbp": 1280000,
+          "annual_electricity_kwh": 350000,
+          "one_off_gbp": 410000,
+          "extra": true,
+          "peak_a": 244,
+          "peak_all": 501,
+          "capacity_all": 585,
+          "limit_a": 256,
+          "margin": 12,
+          "margins": {
+            "A": 12,
+            "B": 12,
+            "C": 1
+          },
+          "breaches": [],
+          "utilisation_a_pct": 85.6,
+          "utilisation_all_pct": 85.6,
+          "cost_pence": 461768850,
+          "cost_gbp": 4617688.5,
+          "feasible": true,
+          "status": "frontier",
+          "reason": "No eligible option improves one objective without worsening another",
+          "pareto": true,
+          "dominated_by": [],
+          "saving_gbp": -42688.5
+        }
+      ],
+      "frontier": [
+        285,
+        350
+      ]
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "seed": 20261216,
+  "source": "BDG2 Robin office electricity",
+  "train_year": 2016,
+  "test_year": 2017,
+  "candidate_buildings": 17,
+  "train_windows": 816,
+  "test_windows": 832,
+  "test_buildings": 16,
+  "test_hours": 3328,
+  "unit": "raw hourly electricity reading",
+  "outage": "Tuesday 10:00-13:59",
+  "imputation": {
+    "forward_fill": {
+      "hourly_mae": 17.525,
+      "peak_mae": 22.263,
+      "peak_misses": 631,
+      "peak_miss_pct": 75.84
+    },
+    "last_week": {
+      "hourly_mae": 16.143,
+      "peak_mae": 16.566,
+      "peak_misses": 148,
+      "peak_miss_pct": 17.79
+    },
+    "median_4_weeks": {
+      "hourly_mae": 14.573,
+      "peak_mae": 15.36,
+      "peak_misses": 168,
+      "peak_miss_pct": 20.19
+    },
+    "ridge": {
+      "hourly_mae": 9.588,
+      "peak_mae": 11.002,
+      "peak_misses": 182,
+      "peak_miss_pct": 21.88
+    },
+    "cgan": {
+      "hourly_mae": 10.717,
+      "peak_mae": 12.036,
+      "peak_misses": 187,
+      "peak_miss_pct": 22.48
+    },
+    "ddpm": {
+      "hourly_mae": 10.678,
+      "peak_mae": 11.877,
+      "peak_misses": 156,
+      "peak_miss_pct": 18.75
+    }
+  }
+}

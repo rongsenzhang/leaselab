@@ -12,3 +12,6 @@ private/
 *.executed.ipynb
 outputs/
 *.log
+
+!planning/occupancy_15m.csv
+!research/replicates.csv

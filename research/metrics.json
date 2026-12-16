@@ -1,0 +1,70 @@
+{
+  "seed": 20261216,
+  "source": "Synthetic only",
+  "train_weeks": 160,
+  "policy_weeks": 240,
+  "test_weeks": 80,
+  "test_days": 400,
+  "masked_slots": 1600,
+  "true_over_limit_days": 113,
+  "true_within_limit_days": 287,
+  "imputation": {
+    "forward_fill": {
+      "mae_people": 13.409,
+      "peak_mae": 14.22,
+      "false_clear": 74,
+      "false_block": 0
+    },
+    "linear": {
+      "mae_people": 11.889,
+      "peak_mae": 14.22,
+      "false_clear": 74,
+      "false_block": 0
+    },
+    "ridge": {
+      "mae_people": 3.878,
+      "peak_mae": 4.082,
+      "false_clear": 20,
+      "false_block": 8
+    },
+    "cgan": {
+      "mae_people": 4.116,
+      "peak_mae": 4.113,
+      "false_clear": 15,
+      "false_block": 13
+    },
+    "ddpm": {
+      "mae_people": 3.972,
+      "peak_mae": 4.26,
+      "false_clear": 18,
+      "false_block": 11
+    }
+  },
+  "policy_input": "ridge",
+  "policy": {
+    "no_audit": {
+      "audits": 0,
+      "false_clear": 20,
+      "false_block": 8,
+      "cost_per_week": 1.35
+    },
+    "first_near": {
+      "audits": 58,
+      "false_clear": 8,
+      "false_block": 6,
+      "cost_per_week": 0.72
+    },
+    "q_learning": {
+      "audits": 42,
+      "false_clear": 9,
+      "false_block": 8,
+      "cost_per_week": 0.7675
+    },
+    "dynamic_programming": {
+      "audits": 48,
+      "false_clear": 8,
+      "false_block": 8,
+      "cost_per_week": 0.72
+    }
+  }
+}
