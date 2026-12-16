@@ -1,0 +1,58 @@
+[
+  {
+    "id": "X01",
+    "sha256": "482fc1949e5a8bdfc4f6d88d8fdec97dd79a9eadc6651d2c809024e9c57348a6",
+    "mode": "expert",
+    "version": 4,
+    "pages": 90,
+    "ocr": 72,
+    "leases": [
+      {
+        "pages": [
+          1,
+          62
+        ],
+        "dates": [],
+        "hold": true
+      },
+      {
+        "pages": [
+          63,
+          90
+        ],
+        "dates": [],
+        "hold": true
+      }
+    ]
+  },
+  {
+    "id": "X02",
+    "sha256": "9faab6ed6e376674e16c001b18a22252fb08179300c0646a52a8f5ce552c8bc1",
+    "mode": "expert",
+    "version": 4,
+    "pages": 200,
+    "ocr": 0,
+    "leases": [
+      {
+        "pages": [
+          88,
+          200
+        ],
+        "dates": [],
+        "holder": "both",
+        "months": 1,
+        "ownerMonths": 1,
+        "periodPages": [
+          100,
+          100
+        ],
+        "grantPages": [
+          100,
+          100
+        ],
+        "fee": null,
+        "kind": "rolling"
+      }
+    ]
+  }
+]

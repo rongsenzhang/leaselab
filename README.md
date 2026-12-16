@@ -1,10 +1,16 @@
-# LeaseLab · V4
+# LeaseLab · V5
 
-[Open the live reader](https://rongsenzhang.github.io/leaselab/#lease) · [Blind trials and limitations](V4_AUDIT.md) · [CUAD training](research/v4/README.md) · [Earlier Mac notebook](LeaseLab.ipynb)
+[Open the live reader](https://rongsenzhang.github.io/leaselab/#lease) · [V5 blind trial and limitations](V5_AUDIT.md) · [V4 comparison](V4_AUDIT.md) · [CUAD training](research/v4/README.md) · [Earlier Mac notebook](LeaseLab.ipynb)
 
 **Can an office afford to move if the lease quotes no fixed fee?** A proposed exit date changes the time available to recover moving costs. Missing a notice deadline or failing a handback condition can remove a layout from consideration even at a zero fee.
 
 Independent, AI-assisted research prototype. The offices, demand, energy use and cost assumptions are synthetic. Public lease exhibits test reading. No endorsement or real-world savings are claimed.
+
+## Try the anniversary
+
+Choose **Lease evidence → Anniversary → Analyse with Qwen**. The synthetic document names three competing starting dates. Inspect the cited term start on 1 April 2025 and the third-anniversary clause. **Plan the exit** requires selecting 1 April 2028 explicitly. The nine-month planning boundary is 1 July 2027. The unquoted price stays unknown.
+
+On [nine unseen UK files](V5_AUDIT.md), the Mac configuration found four of ten tenant dates with a correct page. The browser 0.6B model returned no dates. Both need human review. Historical dates are included. The browser and local app share the [UK page ranker](research/v5/fit.json) and calendar logic.
 
 ## Try a dated decision
 
@@ -21,6 +27,7 @@ Independent, AI-assisted research prototype. The offices, demand, energy use and
 | Whole-file boundary detection, PDF.js, optional English OCR | Yes | Yes |
 | Language models | Qwen3 0.6B or 1.7B, GGUF Q4_K_M via WebAssembly | Same browser models, plus available MLX models on Metal |
 | Additional local choices | None | Qwen3.6 35B-A3B, Qwen3 4B baseline and optional 4B LoRA experiment |
+| Date evidence | Text and anniversary calculations | Same, plus independent 35B text proposals and optional original-page reading |
 | Independent second read | None | 35B re-reads broader passages and proposes literal quotes for separate review |
 | Planning | Calendar-based eligibility checks, range analysis and five layouts | Same calculations |
 | Experiments | Saved results | Reproducible training and evaluation scripts |
@@ -33,7 +40,7 @@ To compare readers, keep the same PDF open, select a different model and run the
 
 GitHub Pages serves the app. The selected document, OCR images and prompts stay in the tab on the hosted path. The browser fetches the pinned model from Hugging Face on first use. Allow approximately 397 MB for 0.6B or 1.11 GB for 1.7B, plus working memory. The site and model host receive ordinary request metadata. Weights are verified and reused in this tab. Persistent browser caching depends on available storage. If the download fails, supply the matching GGUF via the error panel. Removing a PDF clears the scenario and releases the browser model worker. Keep exports private.
 
-Use a trusted desktop browser. Limit of 64 MiB, 1,500 pages and 32 million normalised characters. Optional English OCR covers up to 160 sparse pages using up to four workers. The text search retains up to 80 ranked hits. Check all dates, scans, service provisions, side letters, conditions and fees manually. A human must resolve unrecognised and relative dates. The app cannot establish legal effectiveness.
+Use a trusted desktop browser. Limit of 64 MiB, 1,500 pages and 32 million normalised characters. Optional English OCR covers up to 160 sparse pages using up to four workers. The text search retains up to 80 ranked hits. Check all dates, scans, service provisions, side letters, conditions and fees manually. Verify every image reading, anniversary and unresolved date with a reviewer. The app cannot establish legal effectiveness.
 
 ## Local installation
 
@@ -56,6 +63,19 @@ python -m tools.tune_selector base tuned expert
 ./Open_Lab.command
 ```
 
+### Optional Mac page images
+
+After installing the 35B weights, create a separate MLX-VLM environment. The text and vision processes can each hold a copy of the weights. The test machine has 128 GB of unified memory. The 4B adapter is unnecessary for this path.
+
+```sh
+V="$HOME/.cache/qmul-leaselab/v5/vision"
+"$HOME/.cache/qmul-leaselab/venv/bin/python" -m venv "$V"
+"$V/bin/python" -m pip install mlx-vlm==0.8.5
+./Open_Lab.command
+```
+
+Choose the 35B model. Selected image pages are rendered in the browser and sent to the loopback service on the same Mac. Verify any manuscript additions on the original. Running the static site does not provide this service.
+
 ## Related Python experiments and historical comparison
 
 - [Reader](engine/reader.py) retrieves page windows without prescribing a page number. Qwen proposes quotations. Python searches for the literal text, keeps PDF coordinates, rejects unverifiable claims and separately checks explicit definitions. A quote match cannot prove contractual scope. Multiple dates, missing fees and omitted windows trigger review. Whole filings can mix different contracts.
@@ -72,16 +92,17 @@ source "$HOME/.cache/qmul-leaselab/venv/bin/activate"
 python -m unittest discover -s tests -p 'test_*.py'
 python -m unittest planning.test_pareto tools.test_scan_ocr
 node tests/solve.mjs
-node --test tests/sections.mjs tests/analysis.mjs tests/terms.mjs tests/schedule.mjs
+node --test tests/sections.mjs tests/analysis.mjs tests/terms.mjs tests/schedule.mjs tests/chronology.mjs
 node tests/clauses.mjs
 # With Playwright, Chromium and WebKit installed
 PYTHON=python node tests/sections.cjs --ocr
 node tests/live.cjs
 node tests/options.cjs
+node tests/anniversary.cjs https://rongsenzhang.github.io/leaselab/ small
 node tests/live.cjs https://rongsenzhang.github.io/leaselab/ webkit
 ```
 
-The browser checks above use Node 24. To rerun the saved experiments in a separate Python 3.12 environment, install `research/requirements.txt`, change into `research/` and run `python experiments.py`, `python bdg2.py` and `python sensitivity.py`. See the [experiment notes](research/README_ZH.md) for splits and interpretation. No third-party lease PDFs, raw meter readings or model weights are redistributed. Rebuild the fictional fixtures with `python -m tools.fixture` and `python -m tools.packet`, then `python -m tools.options_fixture` in the MLX environment.
+The browser checks above use Node 24. To rerun the saved experiments in a separate Python 3.12 environment, install `research/requirements.txt`, change into `research/` and run `python experiments.py`, `python bdg2.py` and `python sensitivity.py`. See the [experiment notes](research/README_ZH.md) for splits and interpretation. No third-party lease PDFs, raw meter readings or model weights are redistributed. Rebuild the fictional fixtures with `python -m tools.fixture` and `python -m tools.packet`, then `python -m tools.options_fixture` and `python -m tools.anniversary_fixture` in the MLX environment.
 
 The interface uses locally served [wllama](docs/vendor/wllama/README.md), [Tesseract.js](docs/vendor/ocr/README.md), [PDF.js](docs/vendor/README.md), [DM Sans](docs/type/dm-sans-OFL.txt) and [Newsreader](docs/type/newsreader-OFL.txt). The sample inputs and measurements are provided for research and demonstration.
 

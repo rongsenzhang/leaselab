@@ -1,0 +1,248 @@
+[
+  {
+    "id": "H01",
+    "sha256": "79e37fcd415e009b0cb9fde3d352d2032b918cb4630ca3efa859a0d835344263",
+    "mode": "small",
+    "version": 5,
+    "pages": 29,
+    "ocr": 28,
+    "leases": [
+      {
+        "pages": [
+          1,
+          29
+        ],
+        "dates": [],
+        "holder": "both",
+        "months": 3,
+        "ownerMonths": 3,
+        "periodPages": [
+          17
+        ],
+        "grantPages": [
+          17
+        ],
+        "fee": null,
+        "kind": "ambiguous",
+        "broader": false,
+        "ranked": [
+          16,
+          17,
+          22,
+          25,
+          13,
+          26
+        ],
+        "failed": false,
+        "semantic": null
+      }
+    ]
+  },
+  {
+    "id": "H02",
+    "sha256": "e9baf0a4927b9bd4656e304fb4cae131bb35fdfb49b0a4d8b902e0c9417055bb",
+    "mode": "small",
+    "version": 5,
+    "pages": 39,
+    "ocr": 39,
+    "leases": [
+      {
+        "pages": [
+          1,
+          39
+        ],
+        "dates": [],
+        "holder": "tenant",
+        "months": 3,
+        "ownerMonths": null,
+        "periodPages": [
+          35
+        ],
+        "grantPages": [
+          35
+        ],
+        "fee": null,
+        "kind": "ambiguous",
+        "broader": false,
+        "ranked": [
+          35,
+          32,
+          5,
+          16,
+          22,
+          6
+        ],
+        "failed": false,
+        "semantic": null
+      }
+    ]
+  },
+  {
+    "id": "H03",
+    "sha256": "c8ba4de0ade1fe7f01cb9dd66ab863333c665c77764aa47bccf4981f0a022553",
+    "mode": "small",
+    "version": 5,
+    "pages": 12,
+    "ocr": 11,
+    "leases": [
+      {
+        "pages": [
+          1,
+          12
+        ],
+        "dates": [],
+        "holder": "tenant",
+        "months": null,
+        "ownerMonths": null,
+        "periodPages": [
+          9
+        ],
+        "grantPages": [
+          10
+        ],
+        "fee": null,
+        "kind": "ambiguous",
+        "broader": false,
+        "ranked": [
+          10,
+          9,
+          1,
+          5,
+          7,
+          4
+        ],
+        "failed": false,
+        "semantic": null
+      }
+    ]
+  },
+  {
+    "id": "H04",
+    "sha256": "9b3554f3e2bb3458e451d40ddf39531d0d76ea9de6cf983f2e5c21f664716068",
+    "mode": "small",
+    "version": 5,
+    "pages": 41,
+    "ocr": 0,
+    "leases": [
+      {
+        "pages": [
+          2,
+          41
+        ],
+        "dates": [],
+        "hold": true
+      }
+    ]
+  },
+  {
+    "id": "H05",
+    "sha256": "e908ac283cff8841ad66a8c8109b83f046732124d98294d358bfacb0693346be",
+    "mode": "small",
+    "version": 5,
+    "pages": 63,
+    "ocr": 40,
+    "leases": [
+      {
+        "pages": [
+          24,
+          63
+        ],
+        "dates": [],
+        "hold": true
+      }
+    ]
+  },
+  {
+    "id": "H06",
+    "sha256": "a2cfc11dc66ec804b362e14766e8a2b764b00efbe4c74df986bc466c2b2aa42b",
+    "mode": "small",
+    "version": 5,
+    "pages": 74,
+    "ocr": 69,
+    "leases": [
+      {
+        "pages": [
+          1,
+          74
+        ],
+        "dates": [],
+        "hold": true
+      }
+    ]
+  },
+  {
+    "id": "H07",
+    "sha256": "fd432ee39fe89bdf5a33bfc3a46d990dbb8d31636e1bc379ac63adc315b2c8e2",
+    "mode": "small",
+    "version": 5,
+    "pages": 29,
+    "ocr": 0,
+    "leases": [
+      {
+        "pages": [
+          3,
+          29
+        ],
+        "dates": [],
+        "hold": true
+      }
+    ]
+  },
+  {
+    "id": "H08",
+    "sha256": "e582adcc64d80d12e26aabd44083a356c9932dbca65f11503f1f4a0b266e993c",
+    "mode": "small",
+    "version": 5,
+    "pages": 125,
+    "ocr": 0,
+    "leases": [
+      {
+        "pages": [
+          1,
+          125
+        ],
+        "dates": [],
+        "hold": true
+      }
+    ]
+  },
+  {
+    "id": "H09",
+    "sha256": "5e63082228e9e026a887e64fed8578094d76a40bbb7077daad0d3c89df4c6c86",
+    "mode": "small",
+    "version": 5,
+    "pages": 71,
+    "ocr": 68,
+    "leases": [
+      {
+        "pages": [
+          1,
+          71
+        ],
+        "dates": [],
+        "holder": "tenant",
+        "months": null,
+        "ownerMonths": null,
+        "periodPages": [
+          53
+        ],
+        "grantPages": [
+          53
+        ],
+        "fee": null,
+        "kind": "rolling",
+        "broader": false,
+        "ranked": [
+          38,
+          40,
+          6,
+          39,
+          51,
+          14
+        ],
+        "failed": false,
+        "semantic": null
+      }
+    ]
+  }
+]

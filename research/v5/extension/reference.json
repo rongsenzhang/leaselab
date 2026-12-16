@@ -1,0 +1,69 @@
+{
+  "X01": {
+    "sha256": "482fc1949e5a8bdfc4f6d88d8fdec97dd79a9eadc6651d2c809024e9c57348a6",
+    "pages_total": 90,
+    "leases": [
+      {
+        "pages": [
+          1,
+          64
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "relative",
+        "explicit_dates": [],
+        "derived_dates": [
+          "2024-02-03"
+        ],
+        "evidence": {
+          "holder": [
+            52,
+            53
+          ],
+          "notice_months": [
+            52
+          ],
+          "break_dates": [
+            7
+          ],
+          "anchors": [
+            1,
+            4
+          ]
+        }
+      }
+    ]
+  },
+  "X02": {
+    "sha256": "9faab6ed6e376674e16c001b18a22252fb08179300c0646a52a8f5ce552c8bc1",
+    "pages_total": 200,
+    "leases": [
+      {
+        "pages": [
+          88,
+          106
+        ],
+        "holder": "both",
+        "notice_months": 1,
+        "landlord_notice_months": 1,
+        "date_kind": "rolling",
+        "explicit_dates": [],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            100
+          ],
+          "notice_months": [
+            100
+          ],
+          "break_dates": [
+            99,
+            100
+          ],
+          "anchors": []
+        }
+      }
+    ]
+  }
+}

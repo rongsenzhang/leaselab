@@ -1,0 +1,11 @@
+{
+  "commit": "ada82f6bcc1bd2352b2e4c775e507197ae3b07a5",
+  "collector_seal": "ab4c75e2f067ed1ec41a8c77e15ca26ff6c6ce585be79ca5dda6af5c69d79eb9",
+  "original_key": "be2a9a5d968f9399ade096047185bc6224fd0af45d725ca972e167d7a44a5006",
+  "published_key": "8040633832d534d640eb0ae70fb8a4d1be04b645954549a17b687c726649e79a",
+  "predictions": {
+    "v4-mac.json": "e2a8fc1d6975b15490bfc248c0e7c3b7fafd6b4c58b15edf16af5a537a5680b6",
+    "v5-mac.json": "e9e307e0114e1d2d2cf9151fa6fa76ba94c5b3da57166976feb0a7fdad058d31",
+    "v5-web.json": "898090ca663b02951a1793a6d0bf8f5e3929ec125e95c07c907aa743d37b2bab"
+  }
+}

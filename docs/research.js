@@ -177,6 +177,20 @@ export function renderResearch(root) {
       <h1>Which errors matter?</h1>
       <p>Compare lease evidence retrieval and model selection before considering occupancy and energy. The ${link(repo + "/tree/main/research", "saved experiments")} run separately from the decision room.</p>
     </div>
+    <div class="panel model" style="margin:0 0 24px">
+      <div class="eyebrow">V5 &nbsp; / &nbsp; New UK leases &nbsp; · &nbsp; 9 whole files &nbsp; · &nbsp; 483 pages</div>
+      <h2 style="margin:13px 0 5px">Where did the dates go?</h2>
+      <p>The Mac reader ranked a date page in the top three for each of six relevant leases. Only three leases retained all their dates. Four dates survived the checks, all read from images.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px 28px;margin:22px 0">
+        ${[["V4 · Mac 35B",5,1,0,0],["V5 · Mac 35B + vision",7,5,1,4],["V5 · Browser 0.6B",7,3,1,0]].map(([label,scopes,holders,months,dates])=>`<div style="min-width:0">
+        <h3>${label}</h3>
+        <div style="font-size:27px;margin-top:12px;font-variant-numeric:tabular-nums"><b>${dates} / 10</b> dates</div>
+        <div style="height:8px;background:#dde3d9;border-radius:4px;overflow:hidden;margin:7px 0 13px"><div style="background:#216752;width:${dates*10}%;height:100%"></div></div>
+        <p>${scopes}/9 exact boundaries<br>${holders}/6 correct holder values<br>${months}/6 minimum notice periods</p></div>`).join("")}
+      </div>
+      <p>All three readers flagged one of three negative cases as an ordinary tenant right. In a separate two-file challenge, every configuration missed the boundaries and the one calculated date. Check the original before planning a move.</p>
+      <div class="key">One independent AI reference reading per file. Dates require an exact scope, day and source page. The 1.7B browser reader was not assessed. ${link(repo + "/blob/main/V5_AUDIT.md", "Methods & failures")} · ${link(repo + "/tree/main/research/v5", "Scores & predictions")}</div>
+    </div>
     <div class="panel model" style="margin:0 0 32px">
       <div class="eyebrow">Lease reader &nbsp; / &nbsp; V4 experiments</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px 36px;margin-top:16px">

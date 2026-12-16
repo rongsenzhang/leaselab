@@ -1,0 +1,96 @@
+[
+  {
+    "id": "X01",
+    "sha256": "482fc1949e5a8bdfc4f6d88d8fdec97dd79a9eadc6651d2c809024e9c57348a6",
+    "mode": "expert",
+    "version": 5,
+    "pages": 90,
+    "ocr": 72,
+    "leases": [
+      {
+        "pages": [
+          1,
+          62
+        ],
+        "dates": [],
+        "holder": "tenant",
+        "months": null,
+        "ownerMonths": null,
+        "periodPages": [],
+        "grantPages": [
+          52
+        ],
+        "fee": null,
+        "kind": "ambiguous",
+        "broader": true,
+        "ranked": [
+          52,
+          7,
+          3,
+          36,
+          43,
+          53
+        ],
+        "failed": false,
+        "semantic": {
+          "holder": "tenant",
+          "kind": "relative",
+          "months": 6
+        }
+      },
+      {
+        "pages": [
+          63,
+          90
+        ],
+        "dates": [],
+        "hold": true
+      }
+    ]
+  },
+  {
+    "id": "X02",
+    "sha256": "9faab6ed6e376674e16c001b18a22252fb08179300c0646a52a8f5ce552c8bc1",
+    "mode": "expert",
+    "version": 5,
+    "pages": 200,
+    "ocr": 0,
+    "leases": [
+      {
+        "pages": [
+          88,
+          200
+        ],
+        "dates": [],
+        "holder": "both",
+        "months": 1,
+        "ownerMonths": 1,
+        "periodPages": [
+          100,
+          100
+        ],
+        "grantPages": [
+          100,
+          100
+        ],
+        "fee": null,
+        "kind": "rolling",
+        "broader": false,
+        "ranked": [
+          100,
+          99,
+          171,
+          179,
+          156,
+          158
+        ],
+        "failed": false,
+        "semantic": {
+          "holder": "both",
+          "kind": "fixed",
+          "months": 1
+        }
+      }
+    ]
+  }
+]
