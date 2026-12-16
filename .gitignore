@@ -1,0 +1,14 @@
+.DS_Store
+**/.ipynb_checkpoints/
+**/__pycache__/
+*.py[cod]
+.venv/
+private/
+*.pdf
+*.csv
+*.pt
+*.safetensors
+.env*
+*.executed.ipynb
+outputs/
+*.log
