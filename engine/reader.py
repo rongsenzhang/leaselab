@@ -147,6 +147,78 @@ def dates(s):
                 pass
 
 
+def resolve(item, passages, pages):
+    """The model can confuse clause numbers with passage IDs.
+
+    Recover only a unique literal match. Permit whitespace before punctuation
+    to vary when copying from the PDF. Always return the exact source spelling.
+    """
+    direct=locate(item,passages,pages)
+    if direct:
+        return dict(direct, method="direct")
+    if not (isinstance(item,list) and len(item)==2 and all(isinstance(x,str) for x in item)):
+        return
+    q=clean(item[1])
+    if not 18 <= len(q) <= 1500:
+        return
+    tokens=re.findall(r"\w+|[^\w\s]",q)
+    pat=re.compile(r"\s*".join(re.escape(t) for t in tokens))
+    matches={}
+    for key,txt in passages.items():
+        for m in pat.finditer(txt):
+            p,j=map(int,key[1:].split("."))
+            matches[(p,j+m.start())]=(key,m.group())
+    if len(matches)==1:
+        evidence=locate(list(next(iter(matches.values()))),passages,pages)
+        if evidence:
+            return dict(evidence,method="unique text match")
+
+
+def enrich(hits,passages,pages):
+    # A repeated short notice may be ambiguous even if a verified longer
+    # operative sentence includes the duration unambiguously.
+    for h in hits['right']:
+        q=h['quote']
+        if (re.search(r"\b(?:tenant|lessee)\b.{0,40}\b(?:may|can|right to)\b",q,re.I)
+                and PERIOD.search(q) and re.search('notice',q,re.I)
+                and not any(x['page']==h['page'] and x['quote'] in q and
+                            PERIOD.search(x['quote']) for x in hits['notice'])):
+            hits['notice'].append(dict(h,method="verified right clause"))
+    # Capture numbered schedule rows which a small model can silently drop.
+    pattern=r"""\bbreak date\s+\d+['"]?\s+(?:means\s+|is\s+)?(?:(?:the )?[^;]{0,42}anniversary[^;]{0,105}|""" + DATE + ")"
+    for key,txt in passages.items():
+        for m in re.finditer(pattern,txt,re.I):
+            h=locate([key,m.group()],passages,pages)
+            if h and not any(x['page']==h['page'] and h['quote'] in x['quote'] for x in hits['timing']):
+                hits['timing'].append(dict(h,method="numbered definition"))
+    # Retain exact supplementary context where a model removes clause
+    # numbering from a list or misses a formula. Do not classify fulfilment.
+    for h in hits["right"]:
+        if not re.search(r"\b(?:tenant|lessee)\b.{0,40}\b(?:may|can|right to)\b",h['quote'],re.I):
+            continue
+        key=h["passage"]
+        part=passages[key]
+        idx=part.index(h["quote"])+len(h["quote"])
+        tail=part[idx:idx+1080]
+        for kind,pat in [
+                ("conditions",r"arrears|vacat|vacant possession|yields? up|provided (?:always )?that|subject to"),
+                ("payment",r"(?:sum|amount) (?:equal|equivalent) to .{0,125}rent")]:
+            m=re.search(pat,tail,re.I)
+            if m:
+                snippet=tail[max(0,m.start()-74):m.end()+(210 if kind=="payment" else 320)].strip()
+                found=locate([key,snippet],passages,pages)
+                if found and not any(x["page"]==h["page"] and snippet==x["quote"] for x in hits[kind]):
+                    hits[kind].append(dict(found,method="adjacent context"))
+    for h in hits["payment"]:
+        # A short figure can omit the purpose. Reattach a narrow, exact
+        # source context for inspection, never a nearby second figure.
+        if h["method"]=="adjacent context" or not GBP.search(h['quote']):
+            continue
+        t=pages[h['page']][0]
+        a=h['offset']
+        h['purpose']=t[max(0,a-92):a+len(h['quote'])+36]
+
+
 def classify(hits):
     """These are candidates with source links, never inferred approvals."""
     facts={}
@@ -157,7 +229,8 @@ def classify(hits):
             value=None
             if key=="right":
                 m=re.search(r"\b(tenant|landlord|lessee|lessor|either party)\b.{0,58}?(?:may|can|shall (?:be entitled|have)|right to|option to|entitled to).{0,36}?(?:end\b|terminat|determin|bring|break|give|serve)",q)
-                if m and not re.search(r"\b(?:no|not|unless|only if)\b",q[:m.end()]):
+                if m and not re.search(r"\b(?:no|not|unless|only if)\b",q[:m.end()]) and not re.search(
+                        r"failure|persistent|breach|default|insolven|forfeit|immediate written",q):
                     value={"lessee":"tenant","lessor":"landlord","either party":"both"}.get(m[1],m[1])
             if key=="timing" and re.search(r"break|terminat|determin|anniversary",q):
                 ds=list(dates(q))
@@ -167,11 +240,12 @@ def classify(hits):
                     alerts.append("Timing needs interpretation. Check windows, anniversaries and alternative dates.")
             if key=="notice" and "notice" in q and not re.search(r"no more|at most|not more|up to|not exceed|within|need not|shall not give",q):
                 ms=PERIOD.findall(q)
-                if len(ms)==1:
+                if len(ms)==1 and not re.search(r"(?:less than|fewer than)",q.replace("not less than","").replace("no less than","")):
                     value = NUMS.index(ms[0]) if ms[0] in NUMS else int(ms[0])
-            if key=="payment":
+            if key=="payment" and h.get("method")!="adjacent context":
                 amounts=GBP.findall(q)
-                if len(amounts)==1 and not re.search(r"deposit|annual rent|rent per|service charge|need not|no payment|not payable|no fee|estimated|up to|plus interest",q):
+                q=h.get('purpose',q).lower()
+                if len(amounts)==1 and not re.search(r"deposit|refund|as security|annual rent|rent per|service charge|need not|no payment|not payable|no fee|estimated|up to|plus interest",q):
                     if re.search(r"break (?:payment|premium|penalty|fee|sum)|(?:pay|paid).{0,120}(?:clear(?:ed)? funds|break|exercise)|(?:clear(?:ed)? funds|break|exercise).{0,100}(?:pay|paid)",q):
                         value=float(Decimal(amounts[0].replace(",","")))
             if value is not None:
@@ -183,6 +257,16 @@ def classify(hits):
             out[k]=next(iter(vs))
         else:
             alerts.append(f"Multiple {k} values. Resolve on the source pages.")
+    if any(re.search(r"anniversary|break date\s+\d+(?:\s+(?:means|or|and|is)\b|$)|any time|on or after",x["quote"],re.I)
+           for x in hits["timing"]+hits["right"]):
+        out.pop("timing",None)
+        alerts.append("Check the full schedule. No single date was selected.")
+    if any(x.get("method")=="adjacent context" for x in hits["payment"]):
+        out.pop("payment",None)
+        alerts.append("Possible rent-linked formula. No fixed fee selected.")
+    if out.get("right")!="tenant" and "notice" in out:
+        out.pop("notice")
+        alerts.append("No single tenant scope for notice.")
     return out,alerts
 
 
@@ -214,11 +298,12 @@ def analyse(source,start=1,end=None,generate=infer):
             rejected.append(k)
             continue
         for item in group:
-            evidence=locate(item,passages,pages)
+            evidence=resolve(item,passages,pages)
             if evidence:
                 hits[k].append(evidence)
             else:
                 rejected.append(k)
+    enrich(hits,passages,pages)
     facts,warnings=classify(hits)
     if rejected:
         alerts.append("Discarded unverified quotations. Review the original.")
