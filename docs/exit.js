@@ -44,7 +44,64 @@ export function reviewTerms(doc, model, section, jump) {
   );
   const allowed = ["tenant", "both"].includes(v.right);
   const parsedDates = allowed ? [...new Set(t.dates.map((x) => x.value).filter(validDate))].sort() : [];
-  const dates = t.rolling ? [] : parsedDates;
+  const cal = model.calendar;
+  const timeBox = el("chronology");
+  timeBox.replaceChildren();
+  const candidates = (cal?.items || []).filter(
+    (h) => valid(h) && validDate(h.value) && (!h.anchor || valid(h.anchor)),
+  );
+  const dates = !allowed
+    ? []
+    : cal
+      ? [...new Set(candidates.map((h) => h.value))].sort()
+      : t.rolling
+        ? []
+        : parsedDates;
+  if (cal) {
+    const title = {
+      fixed: "Fixed date candidates",
+      relative: "Anniversary calculation",
+      rolling: "Rolling option",
+      trigger: "Notice trigger",
+      ambiguous: "Exit date unresolved",
+      none: "No verified tenant date",
+    };
+    const label = { term: "Term starts", lease: "Lease dated", rent: "Rent begins" };
+    timeBox.append(item("b", title[cal.kind] || "Check dates"));
+    for (const h of candidates) {
+      const line = item("div", "", "path5");
+      if (h.anchor) {
+        line.append(
+          item("span", label[h.basis] + "  " + h.anchor.value),
+          reference(h.anchor, jump),
+          item("span", "+" + h.months + " months" + (h.offset ? " − 1 day" : "")),
+          reference(h, jump),
+          item("b", "→ " + h.value),
+        );
+      } else {
+        line.append(
+          item("b", h.value),
+          item("span", h.photograph ? "Image reading · verify" : "Text evidence"),
+          reference(h, jump),
+        );
+      }
+      if (h.cutoff) line.append(item("span", "Serve " + (h.strict ? "before " : "by ") + h.cutoff));
+      timeBox.append(line);
+    }
+    for (const n of new Set(cal.notes)) timeBox.append(item("small", n));
+    for (const h of cal.pending.filter(valid).slice(0, 4)) timeBox.append(reference(h, jump));
+    if (cal.ranked.length) {
+      const details = item("details", "");
+      details.append(item("summary", "UK clause search · highest ranked pages"));
+      for (const page of cal.ranked) {
+        const b = item("button", "p. " + page + " ↗", "ref4");
+        b.type = "button";
+        b.onclick = () => jump({ page, start: 0, end: Math.min(doc.pageTexts[page - 1].length, 95) });
+        details.append(b);
+      }
+      timeBox.append(details);
+    }
+  }
   const fixed =
     allowed &&
     pay &&
@@ -67,7 +124,7 @@ export function reviewTerms(doc, model, section, jump) {
   const box = el("termEvidence");
   box.replaceChildren();
   const chips = [
-    [t.rolling ? "Rolling right" : "Break options", t.dates, (x) => x.value],
+    [t.rolling ? "Rolling right" : "Break options", cal && !t.rolling ? [] : t.dates, (x) => x.value],
     ["Date review", t.dateReview, () => "Inspect wording"],
     ["Conditions", t.conditions, (x) => captions[x.key]],
     ["Service", t.service, () => "Review wording"],
@@ -86,8 +143,9 @@ export function reviewTerms(doc, model, section, jump) {
   }
   if (t.flags.length) box.append(item("small", t.flags.join(" ")));
   const facts = {
-    rolling: !!t.rolling,
-    threshold: t.rolling && parsedDates.length === 1 ? parsedDates[0] : null,
+    candidates,
+    rolling: cal ? cal.kind === "rolling" : !!t.rolling,
+    threshold: cal ? (cal.threshold ?? null) : t.rolling && parsedDates.length === 1 ? parsedDates[0] : null,
     holder: v.right || "unresolved",
     months: v.notice ?? null,
     dates,
@@ -123,14 +181,17 @@ export function openExit(facts, change, jump) {
   f.reset();
   const opts = el("pickDate");
   opts.replaceChildren();
-  const defaultDate =
-    facts.dates.find((d) => d >= today() && (!facts.months || shift(d, -facts.months) >= today())) ||
-    facts.dates.find((d) => d >= today()) ||
-    facts.dates.at(-1) ||
-    "";
+  const requirePick = facts.candidates.some((x) => x.photograph || x.method === "derived");
+  const defaultDate = requirePick
+    ? ""
+    : facts.dates.find((d) => d >= today() && (!facts.months || shift(d, -facts.months) >= today())) ||
+      facts.dates.find((d) => d >= today()) ||
+      facts.dates.at(-1) ||
+      "";
+  if (requirePick) option(opts, "Check evidence, then choose…", "");
   for (const d of facts.dates) option(opts, d, d);
   option(opts, "Enter reviewed date", "manual");
-  opts.value = defaultDate || "manual";
+  opts.value = requirePick ? "" : defaultDate || "manual";
   el("asOf").value = today();
   el("effective").value = today();
   el("exitDate").value = defaultDate;
@@ -200,7 +261,9 @@ export function openExit(facts, change, jump) {
     for (const group of f.querySelectorAll("[data-basis]")) group.hidden = group.dataset.basis !== kind;
     const check = Object.fromEntries(keys.map((k) => [k, el("check-" + k).value]));
     const exit = own ? el("exitDate").value : opts.value;
-    const months = numeric("months");
+    const candidate = !own && facts.candidates.find((x) => x.value === exit);
+    el("months").disabled = !!candidate?.cutoff;
+    const months = candidate?.cutoff ? null : numeric("months");
     const p = {
       asOf: el("asOf").value,
       exit,
@@ -209,7 +272,10 @@ export function openExit(facts, change, jump) {
       delivery: el("delivery").value,
       conditions: check,
       holder: facts.holder,
-      manual: own || months !== facts.months,
+      manual: own || requirePick || !!candidate?.cutoff || months !== facts.months,
+      serviceBoundary: candidate?.cutoff || null,
+      strictlyBefore: !!candidate?.strict,
+      dateSource: candidate?.method || "manual",
       kind,
       explicitZero: facts.explicitZero,
       fixed: facts.fixed,
@@ -273,7 +339,7 @@ export function renderExit(report, row, years) {
     p = report.assumptions;
   if (!c) return;
   for (const [id, v] of Object.entries({
-    cutoff: c.deadline || "Review",
+    cutoff: (c.strict ? "Before " : "") + (c.deadline || "Review"),
     effective4: c.service || "Review",
     exit4: c.exit || "Review",
     end4: c.end || "Review",
@@ -282,7 +348,7 @@ export function renderExit(report, row, years) {
   el("late4").textContent =
     !c.deadline || !validDate(c.service)
       ? "Confirm dates"
-      : c.service > c.deadline
+      : c.service > c.deadline || (c.strict && c.service === c.deadline)
         ? "Late notice"
         : c.service < p.asOf
           ? "Check prior service"
@@ -298,7 +364,10 @@ export function renderExit(report, row, years) {
   other.replaceChildren();
   if (p.pdf_dates.length > 1)
     for (const date of p.pdf_dates) {
-      const alt = timeline({ ...p, exit: date }, years);
+      const alt = timeline(
+        { ...p, exit: date, serviceBoundary: date === p.exit ? p.serviceBoundary : null },
+        years,
+      );
       other.append(
         item(
           "span",

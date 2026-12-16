@@ -1,0 +1,1076 @@
+{
+  "D01": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2020/10/2014-12-19-Lease.pdf",
+    "sha256": "74320194b0ae7c85d1c1954f95937bd63663bbee0a6ea54aced8a12a8ae323a7",
+    "pages_total": 40,
+    "family": "HRH-Colchester",
+    "leases": [
+      {
+        "pages": [
+          1,
+          40
+        ],
+        "holder": "tenant",
+        "notice_months": 9,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2019-12-19"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            34
+          ],
+          "notice_months": [
+            34
+          ],
+          "break_dates": [
+            34
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          40
+        ]
+      }
+    ]
+  },
+  "D02": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2020/10/2012-01-11-Lease.pdf",
+    "sha256": "41eb589a8c07261456d63db70b36ad1ac7ccf7bef71a804687508977c39c668c",
+    "pages_total": 45,
+    "family": "HRH-Colchester",
+    "leases": [
+      {
+        "pages": [
+          1,
+          45
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2017-01-11"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            38
+          ],
+          "notice_months": [
+            38
+          ],
+          "break_dates": [
+            38
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          41
+        ]
+      }
+    ]
+  },
+  "D03": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2023/07/Lease-19.07.2021.pdf",
+    "sha256": "39f14fcf698776e00e1a2b2250a4c09e6441f02e1df7a0ba42ee40e39b42273c",
+    "pages_total": 42,
+    "family": "HRH-Chester-DAC",
+    "leases": [
+      {
+        "pages": [
+          1,
+          42
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2023-12-24"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            34
+          ],
+          "notice_months": [
+            34
+          ],
+          "break_dates": [
+            5
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          42
+        ]
+      }
+    ]
+  },
+  "D04": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2023/07/Reversionary-Lease-21.6.2023.pdf",
+    "sha256": "69cd22b7d9b572aff3c81aa56d4c1514dd46f141ea5b5f57143704aa4a66e178",
+    "pages_total": 45,
+    "family": "HRH-Chester-DAC",
+    "leases": [
+      {
+        "pages": [
+          2,
+          45
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2026-12-24"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            35
+          ],
+          "notice_months": [
+            35
+          ],
+          "break_dates": [
+            6
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          45
+        ]
+      }
+    ]
+  },
+  "D05": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2025/04/Official-Copy-Lease-12.02.2019-SY860232.pdf",
+    "sha256": "9c33eb5716f6f9470ae42afbc29b69600fde4d0e48968f0d0b81b27afc38846f",
+    "pages_total": 134,
+    "family": "HRH-Old-Church",
+    "leases": [
+      {
+        "pages": [
+          2,
+          134
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2023-11-06"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            38
+          ],
+          "notice_months": [
+            38
+          ],
+          "break_dates": [
+            38
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          46
+        ]
+      }
+    ]
+  },
+  "D06": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2024/06/LEASE-TENANT-PART-GP-PRACTICE-LEASE-11-JUNE-2024.pdf",
+    "sha256": "f2eb1a6c66dc69be715a984265609e7191d16bd96eb70301afd4136318eb28b6",
+    "pages_total": 69,
+    "family": "HRH-Acton",
+    "leases": [
+      {
+        "pages": [
+          1,
+          69
+        ],
+        "holder": null,
+        "notice_months": null,
+        "landlord_notice_months": null,
+        "date_kind": "none",
+        "explicit_dates": [],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [],
+          "notice_months": [],
+          "break_dates": [],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          69
+        ]
+      }
+    ]
+  },
+  "D07": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2022/05/Wallingford-Lease.pdf",
+    "sha256": "973f43c81f648acee556fcb8dfff5b135dbc7fd8b9b89605e32689c52709f579",
+    "pages_total": 55,
+    "family": "HRH-Wallingford",
+    "leases": [
+      {
+        "pages": [
+          1,
+          55
+        ],
+        "holder": null,
+        "notice_months": null,
+        "landlord_notice_months": null,
+        "date_kind": "none",
+        "explicit_dates": [],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [],
+          "notice_months": [],
+          "break_dates": [],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          55
+        ]
+      }
+    ]
+  },
+  "D08": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2022/11/Your-Phone-Care-Ltd-Lease-30.06.2015.pdf",
+    "sha256": "8f7fa73520d0d5001d1cc21f66e3c5e0d919165d38b1562e3df48268d88be934",
+    "pages_total": 38,
+    "family": "HRH-Truro-HL",
+    "leases": [
+      {
+        "pages": [
+          1,
+          38
+        ],
+        "holder": null,
+        "notice_months": null,
+        "landlord_notice_months": null,
+        "date_kind": "none",
+        "explicit_dates": [],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [],
+          "notice_months": [],
+          "break_dates": [],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          38
+        ]
+      }
+    ]
+  },
+  "D09": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2020/10/Official-Copy-Lease-18.09.1982-EX338333.pdf",
+    "sha256": "85b40b486b0fc8a4905bbe3731b979185cdd90a110c53b203f1d2d33cb2dd3b6",
+    "pages_total": 10,
+    "family": "HRH-Colchester",
+    "leases": [
+      {
+        "pages": [
+          1,
+          10
+        ],
+        "holder": null,
+        "notice_months": null,
+        "landlord_notice_months": null,
+        "date_kind": "none",
+        "explicit_dates": [],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [],
+          "notice_months": [],
+          "break_dates": [],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          10
+        ]
+      }
+    ]
+  },
+  "D10": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2022/11/Your-Phone-Care-Ltd-Reversionary-Lease-17.06.2019.pdf",
+    "sha256": "428858b0498b813438e7bb7d7cc3aa69cbda44b644284aec70fc6fd233f99e33",
+    "pages_total": 10,
+    "family": "HRH-Truro-HL",
+    "leases": [
+      {
+        "pages": [
+          1,
+          10
+        ],
+        "holder": null,
+        "notice_months": null,
+        "landlord_notice_months": null,
+        "date_kind": "none",
+        "explicit_dates": [],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [],
+          "notice_months": [],
+          "break_dates": [],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          10
+        ]
+      }
+    ]
+  },
+  "D11": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2022/06/Lease-dated-26-November-2021-22-24-Eastgate-Street-Chester-Signed-by-WOS.pdf",
+    "sha256": "5da906a1fca662c47721dbc92135f85fc9cb4bec4994231e4264e3c3c464ba8e",
+    "pages_total": 41,
+    "family": "HRH-Chester-DAC",
+    "leases": [
+      {
+        "pages": [
+          1,
+          41
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2026-11-25"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            30
+          ],
+          "notice_months": [
+            30
+          ],
+          "break_dates": [
+            5
+          ],
+          "anchors": [
+            4
+          ]
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          40
+        ]
+      }
+    ]
+  },
+  "D12": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2026/01/Lease-Ipswich-3-Tavern-Street-19.08.2026-1.pdf",
+    "sha256": "80c65d383f29f3517e64c5fda6d2eec8ebf9422e3ccded5e81cafcc607e5b493",
+    "pages_total": 82,
+    "family": "HRH-014",
+    "leases": [
+      {
+        "pages": [
+          1,
+          82
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2031-08-18"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            35
+          ],
+          "notice_months": [
+            35
+          ],
+          "break_dates": [
+            3
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          51
+        ]
+      }
+    ]
+  },
+  "D13": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2023/03/Lease-03.02.2016.pdf",
+    "sha256": "322620b44ae5d0002c74a5dfb93f453262dc0dcb99e0c18fc8eccbb2aea567b5",
+    "pages_total": 60,
+    "family": "HRH-Chester-DAC",
+    "leases": [
+      {
+        "pages": [
+          1,
+          60
+        ],
+        "holder": "tenant",
+        "notice_months": null,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2024-12-06"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            48
+          ],
+          "notice_months": [],
+          "break_dates": [
+            48
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          60
+        ]
+      }
+    ]
+  },
+  "D14": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2024/10/Lease-08.12.2023-16-18-Foregate-Street-Chester.pdf",
+    "sha256": "5f1a0e4fc74bda892e2aff66de2e207c9e314e3dc3b9fe9b769449557512ac0c",
+    "pages_total": 41,
+    "family": "HRH-014",
+    "leases": [
+      {
+        "pages": [
+          1,
+          41
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2034-01-15"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            35
+          ],
+          "notice_months": [
+            35
+          ],
+          "break_dates": [
+            4
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          41
+        ]
+      }
+    ]
+  },
+  "D15": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2023/10/Lease-Dated-26.05.2023.pdf",
+    "sha256": "376f580efb593584446b9f5074512ffce2c62a6a804a0f662b796f33e552ca9f",
+    "pages_total": 49,
+    "family": "HRH-TCD-7",
+    "leases": [
+      {
+        "pages": [
+          1,
+          49
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2026-04-01"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            37
+          ],
+          "notice_months": [
+            37
+          ],
+          "break_dates": [
+            37
+          ],
+          "anchors": [
+            13
+          ]
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          49
+        ]
+      }
+    ]
+  },
+  "D16": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2024/05/Lease-January-2022.pdf",
+    "sha256": "4ea11cb4e911da71a561503fac8c70f2473aed220a92e3c3ee236737f5068f8a",
+    "pages_total": 74,
+    "family": "HRH-TCD-7",
+    "leases": [
+      {
+        "pages": [
+          1,
+          74
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2026-08-31"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            55
+          ],
+          "notice_months": [
+            55
+          ],
+          "break_dates": [
+            55
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          74
+        ]
+      }
+    ]
+  },
+  "D17": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2022/06/Lease-14.3.16.pdf",
+    "sha256": "405566a0e0ce69f1f0f715f1d14ce606a49326a429e5b0d8ccf9b17309588a27",
+    "pages_total": 39,
+    "family": "HRH-Woodbridge-43",
+    "leases": [
+      {
+        "pages": [
+          1,
+          39
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2021-03-13"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            36
+          ],
+          "notice_months": [
+            36
+          ],
+          "break_dates": [
+            8
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          38
+        ]
+      }
+    ]
+  },
+  "D18": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2025/06/Lease-executed-by-Hutchinson-3G-UK-Ltd-09.10.2017.pdf",
+    "sha256": "f8ae51da13ad82033d36de572eba0bd4371e020a07b753b3e81a0bbd9235da4f",
+    "pages_total": 57,
+    "family": "HRH-Sutton",
+    "leases": [
+      {
+        "pages": [
+          1,
+          57
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2022-10-09"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            46
+          ],
+          "notice_months": [
+            46
+          ],
+          "break_dates": [
+            46
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          57
+        ]
+      }
+    ]
+  },
+  "D19": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2025/09/Lease-16.5.25.pdf",
+    "sha256": "2ebca1ed58b54e7e09381352783ade443e0565031ba3eae30652a01ec65341b3",
+    "pages_total": 57,
+    "family": "HRH-Taunton",
+    "leases": [
+      {
+        "pages": [
+          1,
+          49
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2030-05-15"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            29
+          ],
+          "notice_months": [
+            29
+          ],
+          "break_dates": [
+            6
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          47
+        ]
+      }
+    ]
+  },
+  "D20": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2023/02/LEASE-Cornhill-Ipswich-suffolk.pdf",
+    "sha256": "181133727f2b0f397c33c5497a8504f5162896c8452a9ca98a9cdfeee416919e",
+    "pages_total": 48,
+    "family": "HRH-014",
+    "leases": [
+      {
+        "pages": [
+          1,
+          48
+        ],
+        "holder": null,
+        "notice_months": null,
+        "landlord_notice_months": null,
+        "date_kind": "none",
+        "explicit_dates": [],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [],
+          "notice_months": [],
+          "break_dates": [],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          48
+        ]
+      }
+    ]
+  },
+  "D21": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2020/09/Counterpart-Lease-dated-28-October-2013.pdf",
+    "sha256": "d2cb3054c750b754a335d774f9034c21d9d60d061920e26a3f10559e1de414e8",
+    "pages_total": 32,
+    "family": "HRH-Winchester",
+    "leases": [
+      {
+        "pages": [
+          1,
+          32
+        ],
+        "holder": "tenant",
+        "notice_months": null,
+        "landlord_notice_months": null,
+        "date_kind": "relative",
+        "explicit_dates": [],
+        "derived_dates": [
+          "2023-10-28"
+        ],
+        "evidence": {
+          "holder": [
+            31
+          ],
+          "notice_months": [],
+          "break_dates": [
+            31
+          ],
+          "anchors": [
+            3,
+            5,
+            8
+          ]
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          32
+        ]
+      }
+    ]
+  },
+  "D22": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2022/10/Peaberry-Cafe-Lease.pdf",
+    "sha256": "ebfeb2266ca87f0c173f113b92bc521e18ab29bc0ae000afe880648d7c287c5a",
+    "pages_total": 44,
+    "family": "HRH-Shrewsbury",
+    "leases": [
+      {
+        "pages": [
+          1,
+          44
+        ],
+        "holder": "tenant",
+        "notice_months": null,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2022-03-01",
+          "2026-04-30"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            27
+          ],
+          "notice_months": [
+            27
+          ],
+          "break_dates": [
+            27
+          ],
+          "anchors": []
+        },
+        "notice_by_date": {
+          "2022-03-01": 3,
+          "2026-04-30": 6
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          38
+        ]
+      }
+    ]
+  },
+  "D23": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2026/05/Eastbourne-Shop-Lease-24th-November-2025.pdf",
+    "sha256": "41060a760ad6c82a14cc8baafea015711e390694a9a8e542b15f122d0b2b49d4",
+    "pages_total": 48,
+    "family": "HRH-Eastbourne",
+    "leases": [
+      {
+        "pages": [
+          1,
+          14
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2028-06-14",
+          "2031-06-14"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            9
+          ],
+          "notice_months": [
+            9
+          ],
+          "break_dates": [
+            6
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          14
+        ]
+      },
+      {
+        "pages": [
+          16,
+          44
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2020-06-14"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            39
+          ],
+          "notice_months": [
+            39
+          ],
+          "break_dates": [
+            21
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          43
+        ]
+      }
+    ]
+  },
+  "D24": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2026/05/Eastbourne-Office-Lease-8th-June-2021.pdf",
+    "sha256": "6129a2e612b1018940a9ce4198bd2b74fb548490b6fc6f6ad4992f69e184af1f",
+    "pages_total": 53,
+    "family": "HRH-Eastbourne",
+    "leases": [
+      {
+        "pages": [
+          1,
+          12
+        ],
+        "holder": "both",
+        "notice_months": 6,
+        "landlord_notice_months": 6,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2025-06-13"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            8
+          ],
+          "notice_months": [
+            8
+          ],
+          "break_dates": [
+            7
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          10
+        ]
+      },
+      {
+        "pages": [
+          14,
+          44
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "date_kind": "fixed",
+        "explicit_dates": [
+          "2016-05-19"
+        ],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            35
+          ],
+          "notice_months": [
+            35
+          ],
+          "break_dates": [
+            19
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          41
+        ]
+      }
+    ]
+  },
+  "E01": {
+    "source": "https://wandsworth.gov.uk/media/l4qi0xba/appendices_to_witness_statement_-christopher_aquilina.pdf",
+    "sha256": "e9b061118a7b34dd5c039d3f83ae34ada73273df2de6472e62120983eadeeda7",
+    "pages_total": 116,
+    "family": "Wandsworth-Office",
+    "leases": [
+      {
+        "pages": [
+          85,
+          116
+        ],
+        "holder": "both",
+        "notice_months": 6,
+        "landlord_notice_months": 6,
+        "date_kind": "rolling",
+        "explicit_dates": [],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            114
+          ],
+          "notice_months": [
+            90
+          ],
+          "break_dates": [
+            90
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          116
+        ]
+      }
+    ]
+  },
+  "E02": {
+    "source": "https://www.northyorks.gov.uk/sites/default/files/2023-04/Eastside%20Community%20Hub%20Redacted%20Full%20Business%20Case.pdf",
+    "sha256": "8ca89b9f8a1dcef09625b4c3e45b63b22ae0fe8fc320aa0b1e7d41d257e4504b",
+    "pages_total": 159,
+    "family": "Whitby-Centre",
+    "leases": [
+      {
+        "pages": [
+          98,
+          115
+        ],
+        "holder": "both",
+        "notice_months": 6,
+        "landlord_notice_months": 6,
+        "date_kind": "rolling",
+        "explicit_dates": [],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            113
+          ],
+          "notice_months": [
+            113
+          ],
+          "break_dates": [
+            113
+          ],
+          "anchors": [
+            99,
+            102
+          ]
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          115
+        ]
+      }
+    ]
+  },
+  "E03": {
+    "source": "https://wexhamcourtparishcouncil.gov.uk/wp-content/uploads/2020/06/Bowls-Club-Lease.pdf",
+    "sha256": "2718c131b1ac88a7328875f5c5a0b0a84ab84a960e3a1713b52ba7522596a0d4",
+    "pages_total": 18,
+    "family": "Slough-Bowls",
+    "leases": [
+      {
+        "pages": [
+          1,
+          18
+        ],
+        "holder": null,
+        "notice_months": null,
+        "landlord_notice_months": null,
+        "date_kind": "none",
+        "explicit_dates": [],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [],
+          "notice_months": [],
+          "break_dates": [],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          17
+        ]
+      }
+    ]
+  },
+  "E04": {
+    "source": "https://www.frometowncouncil.gov.uk/wp-content/uploads/2024/07/Appendix-5.1-CBS-lease.pdf",
+    "family": "Frome-Football",
+    "pages_total": 32,
+    "sha256": "74840174d8cc3ed94873c7170efca301e3d8d54fdae5655a46022249a683a69d",
+    "leases": [
+      {
+        "pages": [
+          1,
+          32
+        ],
+        "holder": "landlord",
+        "notice_months": null,
+        "landlord_notice_months": null,
+        "date_kind": "trigger",
+        "explicit_dates": [],
+        "derived_dates": [],
+        "evidence": {
+          "holder": [
+            21
+          ],
+          "notice_months": [],
+          "break_dates": [
+            21,
+            22
+          ],
+          "anchors": []
+        },
+        "status": "signed_copy",
+        "signature_pages": [
+          27
+        ]
+      }
+    ]
+  }
+}

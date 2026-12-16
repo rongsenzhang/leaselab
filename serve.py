@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 import json, mimetypes, secrets, sys, threading, webbrowser
 from engine.reader import analyse
-from engine import expert
+from engine import expert, chronology
 from concurrent.futures import ThreadPoolExecutor
 
 INFERENCE = ThreadPoolExecutor(max_workers=1)
@@ -36,7 +36,14 @@ class Local(BaseHTTPRequestHandler):
             return self.send(403, {})
         path = urlsplit(self.path).path
         if path == "/engine.json":
-            return self.send(200, {"token": TOKEN, "models": expert.options()})
+            return self.send(
+                200,
+                {
+                    "token": TOKEN,
+                    "models": expert.options(),
+                    "vision": chronology.VISION.is_file(),
+                },
+            )
         asset = (ROOT / (path.strip("/") or "index.html")).resolve()
         if ROOT not in asset.parents or not asset.is_file():
             return self.send(404, {})
@@ -55,12 +62,13 @@ class Local(BaseHTTPRequestHandler):
         if (
             not self.valid_host()
             or self.headers.get("Origin") != "http://" + self.headers["Host"]
-            or url.path not in ("/analyse", "/select", "/discover")
+            or url.path
+            not in ("/analyse", "/select", "/discover", "/chronology", "/read-page")
             or self.headers.get("X-LeaseLab") != TOKEN
             or self.headers.get("Content-Type")
             != (
                 "application/json"
-                if url.path in ("/select", "/discover")
+                if url.path in ("/select", "/discover", "/chronology", "/read-page")
                 else "application/pdf"
             )
         ):
@@ -69,10 +77,21 @@ class Local(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "0"))
             if not 1 <= size <= MAX:
                 return self.send(413, {"error": "Choose a PDF up to 64 MiB."})
-            if url.path in ("/select", "/discover"):
-                if size > 140000:
+            if url.path in ("/select", "/discover", "/chronology", "/read-page"):
+                if size > (8000000 if url.path == "/read-page" else 140000):
                     return self.send(413, {})
                 request = json.loads(self.rfile.read(size))
+                if url.path == "/chronology":
+                    return self.send(
+                        200,
+                        INFERENCE.submit(
+                            chronology.analyse, request["passages"]
+                        ).result(),
+                    )
+                if url.path == "/read-page":
+                    return self.send(
+                        200, INFERENCE.submit(chronology.vision, request).result()
+                    )
                 if url.path == "/discover":
                     return self.send(
                         200,

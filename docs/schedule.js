@@ -16,7 +16,13 @@ export const priceOK = (x) => Number.isFinite(x) && x >= 0 && x <= 1e8 && Math.r
 export function timeline(input, years) {
   const { asOf, exit, months, service, delivery, holder, conditions } = input;
   const end = shift(asOf, years * 12);
-  const deadline = Number.isInteger(months) && months > 0 && months <= 120 ? shift(exit, -months) : null;
+  const explicit = validDate(input.serviceBoundary) && validDate(exit) && input.serviceBoundary < exit;
+  const strict = explicit && input.strictlyBefore === true;
+  const deadline = explicit
+    ? input.serviceBoundary
+    : Number.isInteger(months) && months > 0 && months <= 120
+      ? shift(exit, -months)
+      : null;
   const dated = !!end && validDate(exit);
   const inWindow = dated && exit >= asOf && exit < end;
   const span = end ? day(end) - day(asOf) : null;
@@ -28,9 +34,10 @@ export function timeline(input, years) {
   else if (dated && exit >= end) blocks.push("Break falls outside the horizon");
   if (input.rolling && validDate(input.threshold) && validDate(exit) && exit < input.threshold)
     blocks.push("Before the rolling threshold");
+  if (input.serviceBoundary && !explicit) blocks.push("Review the service boundary");
   if (!deadline) blocks.push("Review the notice length and break date");
   else if (!validDate(service)) blocks.push("Set the effective notice date");
-  else if (service > deadline) blocks.push("Notice would be late");
+  else if (service > deadline || (strict && service === deadline)) blocks.push("Notice would be late");
   else if (service < asOf && delivery !== "served") blocks.push("Past service needs a recorded assumption");
   else if (service > asOf && delivery === "served")
     blocks.push("Future service cannot be recorded as completed");
@@ -76,6 +83,7 @@ export function timeline(input, years) {
     end,
     months,
     deadline,
+    strict,
     service,
     span,
     remaining,

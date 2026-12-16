@@ -279,3 +279,35 @@
   display: block;
   margin-top: 5px;
 }
+#chronology:not(:empty) {
+  margin: 14px 0;
+  padding: 17px 20px;
+  border-radius: 12px;
+  background: #eef3e7;
+  color: #173e33;
+}
+#chronology small,
+#chronology details {
+  display: block;
+  margin-top: 7px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+#chronology summary {
+  cursor: pointer;
+  color: #396659;
+}
+.path5 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 4px;
+  margin-top: 8px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.path5 b {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}

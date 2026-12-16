@@ -33,6 +33,7 @@ function describe(raw) {
   const text = raw
     .replace(/\s+/g, " ")
     .trim()
+    .replace(/^[\s|!*:;,]+/, "")
     .replace(/^docusign envelope id:\s*[a-f0-9-]{18,}\s*(?:[a-f0-9]{4,8}\s+)?/i, "");
   const envelope = /\bdocusign envelope id:\s*([a-f0-9-]{18,})\b/i.exec(raw)?.[1].toLowerCase();
   const officialFooter = /\bthis official copy is incomplete without the preceding notes page\.?$/i;
@@ -88,11 +89,19 @@ function describe(raw) {
     /\b(?:between|parties)\b/i.test(heading) &&
     !/\b(?:parties (?:specified|identified|set out|named) in|as set out in (?:clause )?LR\d)/i.test(heading);
   const operative = !CONTENTS.test(heading) && (EXERCISE.test(text) || BREAK_SUM.test(text));
+  const wrapper =
+    !/\b(?:means|amendment|previous lease|side letter)\b/i.test(heading) &&
+    text.length < 850 &&
+    /\b(?:under|sub)?lease\b/i.test(heading) &&
+    /\(1\).*\(2\)|\bbetween\b|\bdated\b/i.test(heading) &&
+    !/\b(?:summary|contents|reference only|incentives)\b/i.test(heading) &&
+    (TITLE.test(heading) || /\b(?:counterpart|reversionary|commercial) lease\b/i.test(heading));
   const title =
     !stop &&
     !COVENANT.test(heading) &&
     !CONTENTS.test(heading) &&
     (shortCover ||
+      wrapper ||
       (PREFIX.test(heading) &&
         !/^lease\s+(?:shall|will|may|to|is|or|and|which|plans?|in accordance)\b/i.test(heading)) ||
       (!opening && dated && /\b(?:under|sub)?lease\b/i.test(heading)) ||
@@ -100,6 +109,23 @@ function describe(raw) {
       (/\b(?:office|commercial|renewal|business) lease\b/i.test(heading.slice(0, 180)) &&
         ((tenant && landlord) || dated)));
   return {
+    wrapper,
+    extension:
+      /^(?:[\s\d_.:;,|()»@’'{}-]*)(?:term|rent|tenant|landlord|premises)\b/i.test(heading) &&
+      /\b(?:contractual term|term commencement date|rent commencement date|termination date|use classes order)\b/i.test(
+        heading,
+      ),
+    continuation:
+      /^(?:lease\s*\((?:or|and|other than)|lease\s+(?:as |means |whether )|date of (?:this|the) lease (?:and|or|but))|\b(?:in this deed|in this agreement)\b/i.test(
+        heading,
+      ) && !TITLE.test(heading.slice(0, 95)),
+    renewalBody:
+      /\b(?:definitions and interpretation|lease particulars|lr\s*[1-6]\b|clause lr\d|means this lease)\b/i.test(
+        heading,
+      ),
+    standalone:
+      /\b(?:between|dated|parties|relating to|in respect of|\(1\).{0,165}\(2\))\b/i.test(heading) &&
+      !/^\s*date of (?:this |the )?lease\b/i.test(heading),
     // An envelope can contain several executed documents. Retain this
     // signal only for an adjacent cover sheet and first formal recital.
     envelope,
@@ -192,6 +218,10 @@ export function segment(pageTexts) {
     const p = pages[i];
     // A signature alone must not remove plans or execution schedules.
     // A letterhead and salutation after execution support a real boundary.
+    if (current && current.signed && /^\s*(?:solicitor|conveyancer)['’]s certificate\b/i.test(pageTexts[i])) {
+      finish(i, "letter");
+      continue;
+    }
     if (current && p.letter) {
       let last = i - 1;
       while (last >= current.start && pages[last].folio) last--;
@@ -199,6 +229,25 @@ export function segment(pageTexts) {
         finish(last + 1, "letter");
         continue;
       }
+    }
+    const divider =
+      /^[\s\d.|]*(?:annex|appendix|schedule)\s+\w+\W+(?:certified )?copy of (?:the )?(?:existing|original|prior|previous) lease/i.test(
+        pageTexts[i],
+      );
+    if (current && divider && pages[i + 1]?.title) {
+      finish(i, "annex");
+      continue;
+    }
+    if (
+      current &&
+      /^\W*(?:these are the notes referred to on the following official copy|.{0,190}\bdeed of variation\b.{0,55}\bsupplemental\b)/i.test(
+        pageTexts[i],
+      ) &&
+      i > current.start + 1
+    ) {
+      finish(i, "annex");
+      inSideDocument = true;
+      continue;
     }
     const afterSignature = pages[i - 1]?.signed;
     const newExhibit = p.exhibit && (p.markerOnly || p.exhibit !== current?.exhibit);
@@ -232,7 +281,32 @@ export function segment(pageTexts) {
       pages.slice(i + 1).every((q) => q.blankCopy || q.folio)
     )
       continue;
-    const cover = p.title && (!current || newExhibit || afterSignature || (!p.particulars && !firstRecital));
+    // One lexical heading inside a live instrument is weak evidence.
+    // Require evidence of a fresh instrument. A reference back to the
+    // existing register or a definition is continuity evidence.
+    const continuity =
+      current &&
+      !afterSignature &&
+      !newExhibit &&
+      ((p.renewalBody && current.registry && !current.operative && !p.registry) ||
+        (!p.standalone &&
+          !p.wrapper &&
+          !p.registry &&
+          !p.operative &&
+          !pages[i + 1]?.registry &&
+          !pages[i + 1]?.introducesParties) ||
+        (!current.entered &&
+          !current.operative &&
+          !current.registry &&
+          !p.operative &&
+          pages[i - 1]?.contents &&
+          !p.registry));
+    const cover =
+      p.title &&
+      !(current && !newExhibit && p.extension && !p.registry && !p.introducesParties) &&
+      (!current || !p.continuation || newExhibit) &&
+      !continuity &&
+      (!current || newExhibit || afterSignature || (!p.particulars && !firstRecital));
     if (current?.operative && p.introducesParties && !newExhibit && !cover) {
       current.splitAtRecital = true;
     }
@@ -269,6 +343,40 @@ export function segment(pageTexts) {
   ) {
     current = { start: 0, kind: "wording", cover: pages[0] };
     finish(pages.length);
+  }
+  // An attached variation does not disqualify a separate signed lease by
+  // reference. Only allow a solitary short instrument with supporting pages.
+  if (
+    !sections.length &&
+    pages.length <= 140 &&
+    pages.length >= 2 &&
+    pages[0].wrapper &&
+    /\blease by reference\b/i.test(pageTexts[0]) &&
+    pages.some((p) => p.tenant) &&
+    pages.some((p) => p.landlord) &&
+    !pages.some((p) => p.exhibit) &&
+    !pages.slice(2).some((p) => p.registry)
+  ) {
+    current = { start: 0, kind: "wording", cover: pages[0] };
+    finish(pages.length);
+  }
+  // Treat an adjacent short title, optionally followed by contents, as
+  // part of a first register entry. Avoid unrelated reports and summaries.
+  const first = sections[0];
+  if (first && first.start > 1 && first.start <= 4 && pages[first.start - 1].registry) {
+    const t = pageTexts[0];
+    if (
+      t.length < 720 &&
+      /\b(?:counterpart|lease of|lease relating to)\b/i.test(t) &&
+      !/\b(?:summary|appendix|report|exhibit)\b/i.test(t) &&
+      pages
+        .slice(1, first.start - 1)
+        .every((p, i) => p.contents || p.folio || /^\s*\d*\s*contents\b/i.test(pageTexts[i + 1]))
+    ) {
+      first.start = 1;
+      first.confidence = "review";
+      first.reason += " Check the short introductory cover.";
+    }
   }
   return sections;
 }

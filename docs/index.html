@@ -8,7 +8,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; connect-src 'self' blob: https://huggingface.co https://*.hf.co https://*.huggingface.co; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; font-src 'self' blob: data:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
-    <title>LeaseLab · Lease review & workplace decisions</title>
+    <title>LeaseLab V5 · Lease review & workplace decisions</title>
     <link rel="icon" href="icon.svg" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="review.css" />
@@ -202,7 +202,7 @@
       <section id="lease" class="view" hidden>
         <div class="inbox" id="drop">
           <div>
-            <div class="eyebrow"><i></i> LeaseLab 04 &nbsp; / &nbsp; Live analysis</div>
+            <div class="eyebrow"><i></i> LeaseLab 05 &nbsp; / &nbsp; Live analysis</div>
             <h1>Can we exit in time?</h1>
             <p id="modeText">
               Drop an English PDF here. Find each lease, check notice and handback requirements, then compare
@@ -210,6 +210,7 @@
             </p>
             <div class="sourceActions">
               <button id="choose" class="lime">Choose PDF &nbsp; ↑</button>
+              <button id="tryTime" class="soft">Anniversary →</button>
               <button id="tryPair" class="soft">Try two leases &nbsp; →</button>
               <button id="tryOptions" class="soft">No fixed fee &nbsp; →</button
               ><button id="tryFile" class="plain">Saved example</button>
@@ -232,7 +233,7 @@
             </div>
             <b id="mode">Qwen3 · In your browser</b>
             <p>
-              No sign-in or API key. Your file stays on your device. First browser run downloads the selected
+              Your PDF stays on your device. First browser run downloads the selected
               model from Hugging Face.
             </p>
             <label id="engineSelect"
@@ -316,6 +317,7 @@
               <button class="primary" id="applyResult" hidden>Compare three sites →</button>
             </div>
             <div id="values"></div>
+            <div id="chronology" aria-live="polite"></div>
             <div id="compareReadings" aria-live="polite"></div>
             <div id="termEvidence"></div>
             <div id="parties" hidden></div>
@@ -397,7 +399,7 @@
         <details class="method" open>
           <summary>How the browser and Mac editions work</summary>
           <p>
-            Open a PDF or try the two fictional leases. Select No fixed fee to compare two break dates and a
+            Try Anniversary to compare signing, term start and rent dates. A UK page ranker prioritises possible clauses. On a configured Mac, the 35B model also reviews broader passages and selected images. Confirm handwriting and calculated dates on the original. Select No fixed fee to compare two break dates and a
             range of potential charges. The browser proposes page ranges from headings, parties and document
             structure. Check the boundaries, then run Qwen3 0.6B or 1.7B with WebAssembly. The optional CUAD
             ranker changes the order of search hits. Rules shortlist clause candidates. Qwen selects evidence

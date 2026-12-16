@@ -65,8 +65,17 @@ def run(rows, role, kind="expert"):
 
     start = time.monotonic()
     model, tok = load_reader(kind)
+    chat = messages(rows, role)
+    if kind == "expert":
+        chat[0]["content"] = SYSTEM.replace(
+            "Use 0 if unsupported.",
+            "Use null if unsupported. Select the bracketed evidence codes E01, E02 etc. NEVER output a clause number from the document. Multiple fields may have the same source wording under separate codes.",
+        ).replace("integer IDs", "quoted E-codes")
+        chat[1]["content"] = re.sub(
+            r"(?m)^\[(\d+)\]", lambda m: f"[E{int(m[1]):02d}]", chat[1]["content"]
+        )
     prompt = tok.apply_chat_template(
-        messages(rows, role),
+        chat,
         add_generation_prompt=True,
         tokenize=True,
         enable_thinking=False,
@@ -83,11 +92,25 @@ def run(rows, role, kind="expert"):
     # The instruct tokenizer may emit an empty channel tag before a JSON answer.
     raw = re.sub(r"^<think>\s*</think>\s*", "", raw)
     raw = re.sub(r"^" + chr(96) * 3 + r"(?:json)?\s*|\s*" + chr(96) * 3 + "$", "", raw)
-    parsed = json.loads(raw)
+    try:
+        parsed = json.loads(raw)
+        if not isinstance(parsed, dict):
+            raise ValueError()
+    except ValueError:
+        # Bad syntax cannot silently become a verified field.
+        if kind != "expert":
+            raise
+        parsed = {"invalid": True}
     chosen = {}
-    rejected = []
+    rejected = ["invalid JSON"] if parsed.get("invalid") else []
     for f in FIELDS:
         i = parsed.get(f)
+        if kind == "expert" and i is not None:
+            if isinstance(i, str) and re.fullmatch(r"E[0-9]{1,3}", i):
+                i = int(i[1:])
+            else:
+                rejected.append(f)
+                i = 0
         if i is None:
             i = 0
         if type(i) is not int or (

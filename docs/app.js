@@ -1,12 +1,13 @@
 import { reviewTerms, openExit, renderExit } from "./exit.js";
 import { availability, WEIGHTS, importWeights, runQwen, release, switchModel } from "./inference.js";
-import { readInstrument } from "./analysis.js";
+import { analyseScope } from "./chronology.js";
 import { extractCandidates } from "./clauses.js";
 import { evaluate } from "./solve.js";
 import { campus } from "./campus.js";
 let exitPlan = null,
   review = null,
-  hasExpert = false;
+  hasExpert = false,
+  hasVision = false;
 const el = (id) => document.getElementById(id);
 const text = (id, value) => (el(id).textContent = value);
 const money = (x, d = 2) =>
@@ -561,6 +562,23 @@ el("download").onclick = () => {
           evidence: model
             ? {
                 mode: model.kind,
+                schedule: model.calendar
+                  ? {
+                      kind: model.calendar.kind,
+                      items: model.calendar.items.map((x) => ({
+                        page: x.page,
+                        value: x.value,
+                        method: x.method,
+                        base: x.anchor?.value,
+                        base_page: x.anchor?.page,
+                        add_months: x.months,
+                        offset_days: x.offset,
+                        image: !!x.photograph,
+                        service_boundary: x.cutoff,
+                        before: !!x.strict,
+                      })),
+                    }
+                  : null,
                 model: model.meta?.model,
                 digest: model.meta?.digest,
                 selected: model.choices,
@@ -655,6 +673,7 @@ if (location.hostname === "127.0.0.1") {
     .then((data) => {
       if (!data?.token) return;
       localToken = data.token;
+      hasVision = !!data.vision;
       hasExpert = !!data.models?.includes("expert");
       for (const kind of data.models || [])
         el("engine").add(
@@ -674,7 +693,7 @@ if (location.hostname === "127.0.0.1") {
       text("mode", "On this Mac · MLX and browser");
       text(
         "modeText",
-        "Choose a browser model or an installed MLX model on this Mac. Check each source before testing a move.",
+        "Choose a browser model or MLX. The Mac 35B reader can inspect difficult dates on the original page when vision is installed.",
       );
       if (source) controls();
     })
@@ -811,6 +830,7 @@ function resetInput() {
 function clearOutput() {
   review = null;
   el("termEvidence").replaceChildren();
+  el("chronology").replaceChildren();
   el("compareReadings").replaceChildren();
   el("discovered").replaceChildren();
   model = null;
@@ -847,7 +867,7 @@ function clearSource() {
   if (localToken)
     text(
       "modeText",
-      "Choose a browser model or an installed MLX model on this Mac. Check each source before testing a move.",
+      "Choose a browser model or MLX. The Mac 35B reader can inspect difficult dates on the original page when vision is installed.",
     );
 }
 el("closeDoc").onclick = () => {
@@ -860,9 +880,12 @@ el("closeDoc").onclick = () => {
 };
 async function samplePDF(paired) {
   const gen = epoch;
-  const options = paired === "options";
+  const options = paired === "options",
+    anniversary = paired === "anniversary";
   try {
-    const res = await fetch(options ? "./options.pdf" : paired ? "./pair.pdf" : "./example.pdf");
+    const res = await fetch(
+      anniversary ? "./anniversary.pdf" : options ? "./options.pdf" : paired ? "./pair.pdf" : "./example.pdf",
+    );
     if (!res.ok) throw Error();
     const bytes = await res.arrayBuffer();
     const saved = paired ? null : await (await fetch("./example.json")).json();
@@ -870,11 +893,13 @@ async function samplePDF(paired) {
       await readFile(
         new File(
           [bytes],
-          options
-            ? "Ash Works · fictional lease.pdf"
-            : paired
-              ? "Willow & Juniper · two fictional leases.pdf"
-              : "Willow Studio · fictional lease.pdf",
+          anniversary
+            ? "Aster Studio · fictional lease.pdf"
+            : options
+              ? "Ash Works · fictional lease.pdf"
+              : paired
+                ? "Willow & Juniper · two fictional leases.pdf"
+                : "Willow Studio · fictional lease.pdf",
           { type: "application/pdf" },
         ),
         saved,
@@ -886,6 +911,7 @@ async function samplePDF(paired) {
 }
 el("tryFile").onclick = () => samplePDF(false);
 el("tryOptions").onclick = () => samplePDF("options");
+el("tryTime").onclick = () => samplePDF("anniversary");
 el("tryPair").onclick = () => samplePDF(true);
 async function readFile(f, saved = null, demo = false) {
   clearSource();
@@ -946,7 +972,7 @@ function setupSections() {
       " · SHA-256 " +
       source.hash.slice(0, 16) +
       "… · " +
-      (fictional ? "Fictional training file" : "Private PDF · no upload to a server"),
+      (fictional ? "Fictional training file" : "Private PDF · on this device"),
   );
   el("scanBox").hidden = source.imagePages === 0;
   text(
@@ -1058,7 +1084,7 @@ function controls() {
       "modeText",
       usingOCR
         ? "The browser and MLX selectors can read OCR. The legacy whole-PDF reader requires a searchable file."
-        : "Choose a browser model or an installed MLX model on this Mac. Check each source before testing a move.",
+        : "Choose a browser model or MLX. The Mac 35B reader can inspect difficult dates on the original page when vision is installed.",
     );
   const batch = source.sections.length > 1;
   el("runOne").hidden = busy || (!batch && !current.manual);
@@ -1269,12 +1295,23 @@ function displayResult() {
   compareReadings(model, label);
   for (const k of ["right", "timing", "notice", "payment"]) {
     const h = model.hits[k]?.find((x) => x.value != null && x.value === v[k] && (!isLive || x.chosen));
-    const ok = !!h && v[k] !== undefined;
+    const ok =
+      !!h &&
+      v[k] !== undefined &&
+      (k !== "timing" ||
+        !model.calendar ||
+        (review.rolling && review.threshold === v[k]) ||
+        (review.dates.length === 1 &&
+          review.dates[0] === v[k] &&
+          !review.candidates.some((x) => x.photograph || x.method === "derived")));
     const btn = node("button", "", ok ? "" : "blank");
     btn.dataset.result = k;
     btn.append(
       node("span", k === "timing" && review.rolling ? "Rolling threshold" : fields[k]),
-      node("b", ok ? label(k, v[k]) : "Review"),
+      node(
+        "b",
+        ok ? label(k, v[k]) : k === "timing" && model.calendar?.items.length ? "See dates" : "Review",
+      ),
       node("small", ok ? "PDF p. " + h.page + " ↗" : k === "payment" ? "Fee unknown" : "No single value"),
     );
     btn.disabled = !ok;
@@ -1510,22 +1547,17 @@ async function analyseBrowser(all) {
         if (task === work) loading(prefix + msg, ratio);
       };
       progress("Checking source candidates…");
-      const candidates = extractCandidates(doc.pageTexts, s.start, s.end);
-      if (candidates.blocking || !candidates.items.length) {
-        const hold = "On hold · No inference run. " + candidates.flags.join(" ");
-        commitRecord(s, { hold });
-        continue;
-      }
-      const r = await readInstrument(
+      const expert = el("engine").value === "expert";
+      const record = await analyseScope(
         doc,
         s,
-        candidates,
         ["small", "medium"].includes(el("engine").value) ? runQwen : localSelect,
         progress,
         signal,
+        expert ? { token: localToken, vision: hasVision } : null,
       );
       if (work !== task || source !== doc) return;
-      commitRecord(s, { result: r });
+      commitRecord(s, record);
     }
   } catch (e) {
     failed(task, e);
