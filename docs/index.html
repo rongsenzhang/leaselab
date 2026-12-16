@@ -1,89 +1,275 @@
 <!doctype html>
 <html lang="en-GB">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; worker-src 'self' blob:; font-src 'self' blob: data:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>LeaseLab · Workplace decisions</title>
-<link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header><div class="shell nav">
-<a href="#brief" class="brand"><img src="icon.svg" width="34" height="34" alt="">LeaseLab</a>
-<nav aria-label="Workspace"><a href="#brief">Decision room</a><a href="#lease">Lease evidence</a><a href="#research">Model tests</a></nav>
-<div class="actions"><a class="repo" href="https://github.com/rongsenzhang/leaselab" target="_blank" rel="noopener" aria-label="Open GitHub repository"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a11 11 0 0 0-3.48 21.43c.55.1.75-.23.75-.53v-2.04c-3.06.67-3.71-1.3-3.71-1.3-.5-1.27-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.68 1.14 1.68 1.14.99 1.68 2.58 1.2 3.21.92.1-.71.38-1.2.7-1.47-2.44-.27-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.14-2.95-.12-.28-.5-1.4.1-2.91 0 0 .93-.3 3.02 1.13a10.5 10.5 0 0 1 5.5 0c2.09-1.42 3.01-1.13 3.01-1.13.61 1.51.23 2.63.12 2.91.71.77 1.13 1.75 1.13 2.95 0 4.23-2.57 5.16-5.02 5.43.39.34.74 1.02.74 2.06v2.97c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/></svg>GitHub</a>
-<button class="primary" id="open"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>Open PDF</button></div>
-</div></header>
-<input type="file" accept="application/pdf,.pdf" hidden id="upload">
-<main class="shell">
-<section id="brief" class="view">
-<div class="scene">
-<div id="map"></div>
-<div class="sceneWords">
-<div class="eyebrow"><i></i> Site A &nbsp; / &nbsp; Synthetic portfolio</div>
-<h1 id="headline">Can we release<br><em>80 desks?</em></h1>
-<p id="verdict" aria-live="polite"></p>
-<div class="flex"><button class="lime" id="adjust">Edit assumptions <span>↗</span></button><a class="quiet" href="#lease">Trace the fee <span>→</span></a></div>
-</div>
-<div class="mapCaption">People / desks <b>·</b> Simultaneous peak</div>
-</div>
-<div class="board">
-<div class="flex group"><strong>Site A peak</strong><div class="segments" id="peaks"><button data-a="231">231</button><button data-a="235">235 <small>+4</small></button><button data-a="244">244</button></div></div>
-<div class="flex group"><strong>Horizon</strong><div class="segments" id="horizons"><button data-y="1">1 yr</button><button data-y="3">3 yrs</button><button data-y="5">5 yrs</button></div></div>
-<div class="flex group"><strong>Lease</strong><button class="gate" id="gate"></button></div>
-<button class="reset" id="reset">↺ &nbsp;Reset</button>
-</div>
-<div id="customNote"></div>
-<div class="sectionHead"><div><h2>Compare layouts</h2><p id="explain"></p></div>
-<div class="segments switch"><button id="tableToggle" aria-pressed="true">Table</button><button id="plotToggle" aria-pressed="false">Trade-offs</button></div>
-</div>
-<div class="split">
-<div class="panel">
-<div id="list" class="scroll"></div>
-<div id="chart" hidden></div>
-<div class="key" id="key"></div>
-</div>
-<aside class="panel" id="summary"></aside>
-</div>
-<details class="method"><summary>Inputs, corrections and cost calculation</summary><div id="arithmetic"></div></details>
-<div class="bottomActions"><button class="outline" id="download">Export scenario ↓</button><button class="outline" id="print">Print brief ↗</button></div>
-</section>
-<section id="lease" class="view" hidden>
-<div class="intro"><div class="eyebrow">01 &nbsp; / &nbsp; Source review</div><h1>Check the lease.</h1><p>Trace a term back to the page. Keep contractual evidence separate from planning assumptions.</p></div>
-<div class="panel drop" id="drop"><div><b id="mode">Browser search · PDF.js</b><p id="modeText">Open an English PDF to search and highlight pages on this device. Run the local Mac edition for Qwen inference.</p></div><div class="flex" style="gap:10px;flex-wrap:wrap"><button id="tryFile" class="outline">Try sample PDF</button><button id="choose" class="primary">Choose PDF &nbsp; ↑</button></div></div>
-<div id="pdfState" role="status"></div>
-<div id="reading" hidden>
-<div class="sectionHead"><div><h2 id="filename"></h2><p id="meta"></p></div><button class="outline" id="closeDoc">Remove PDF</button></div>
-<div class="panel scope">
-<div><label>First page <input id="start" type="number" min="1"></label><label>Last page <input id="end" type="number" min="1"></label></div>
-<button class="outline" id="filter">Filter pages</button><button class="primary" id="analyse" hidden>Run local Qwen</button><button class="outline" id="linkDoc">Set assumptions ↗</button>
-<p>Use one lease at a time. A filing can contain unrelated exhibits. A search hit is a lead for review.</p>
-</div>
-<div id="modelState" role="status"></div>
-<div class="readingGrid"><div id="hits" class="panel"></div>
-<div class="panel page"><div class="paging"><button class="outline" id="prev" aria-label="Previous page">←</button><label>Go to page <input id="pageNum" type="number" min="1"></label><button class="outline" id="next" aria-label="Next page">→</button></div><canvas id="paper"></canvas></div></div>
-</div>
-<div id="example">
-<div class="sectionHead"><div><h2>SmartKem · Manchester</h2><p>Public filing, 2025 · Saved local Qwen run · Exhibit 10.4, PDF pages 27–80</p></div><a class="outline" id="filing" target="_blank" rel="noopener">Open original ↗</a></div>
-<div class="split evidence"><div class="panel" id="facts"></div><aside class="panel"><div class="eyebrow">Adviser review</div><h3>Is the move available?</h3><p>Six calendar months before 16 April 2027 gives <b>16 October 2026</b>. That date had passed by this study’s 16 December 2026 snapshot.</p><p>Check earlier service, outstanding sums, vacancy, waiver and later agreements. No notice or payment is evidenced here.</p><button id="exampleHold" class="primary">See the case on hold →</button></aside></div>
-</div>
-<details class="method" open><summary>Run a full analysis on your Mac</summary><p>Download the <a href="https://github.com/rongsenzhang/leaselab" target="_blank" rel="noopener">repository ↗</a>. Run <code>setup.command</code> once, then <code>Open_Lab.command</code> or <code>Open_Notebook.command</code>. The local edition pairs this review with Qwen3 4B, exact source spans and optional Apple Vision OCR. A model match still needs human interpretation.</p></details>
-</section>
-<section id="research" class="view" hidden></section>
-<footer><span>LeaseLab &nbsp; / &nbsp; Independent research prototype</span><span>Simulated decisions · No legal advice or authority to act</span></footer>
-</main>
-<dialog id="editor"><form id="editForm">
-<div class="sectionHead"><h2>Assumptions</h2><button type="button" class="reset" id="cancel" aria-label="Close">✕</button></div>
-<p id="binding"></p>
-<div class="fields"><label>Site A<input type="number" required min="0" max="999" name="a"></label><label>Site B<input type="number" required min="0" max="999" name="b"></label><label>Site C<input type="number" required min="0" max="999" name="c"></label></div>
-<label>One-off break payment (£)<input type="number" min="0" max="100000000" step=".01" name="fee" placeholder="Unknown · keep moves on hold"></label>
-<p id="feeNote"></p><button type="button" class="outline" id="copyFee" hidden>Use candidate as an assumption</button>
-<label class="check"><input type="checkbox" name="sim">Assume a valid exit for this hypothetical comparison</label>
-<label>Reason or scenario note<input name="note" maxlength="240" placeholder="Explain any hypothetical inputs"></label>
-<p>Leaving the payment blank keeps all moves on hold. Enter zero only as a deliberate assumption. No legal action is taken.</p>
-<button class="primary" type="submit">Update comparison →</button>
-</form></dialog>
-<noscript>This interactive study requires JavaScript.</noscript>
-<script type="module" src="app.js"></script></body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self'; script-src 'self'; worker-src 'self' blob:; font-src 'self' blob: data:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>LeaseLab · Workplace decisions</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="shell nav">
+        <a href="#brief" class="brand"><img src="icon.svg" width="34" height="34" alt="" />LeaseLab</a>
+        <nav aria-label="Workspace">
+          <a href="#brief">Decision room</a><a href="#lease">Lease evidence</a
+          ><a href="#research">Model tests</a>
+        </nav>
+        <div class="actions">
+          <a
+            class="repo"
+            href="https://github.com/rongsenzhang/leaselab"
+            target="_blank"
+            rel="noopener"
+            aria-label="Open GitHub repository"
+            ><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 1a11 11 0 0 0-3.48 21.43c.55.1.75-.23.75-.53v-2.04c-3.06.67-3.71-1.3-3.71-1.3-.5-1.27-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.68 1.14 1.68 1.14.99 1.68 2.58 1.2 3.21.92.1-.71.38-1.2.7-1.47-2.44-.27-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.14-2.95-.12-.28-.5-1.4.1-2.91 0 0 .93-.3 3.02 1.13a10.5 10.5 0 0 1 5.5 0c2.09-1.42 3.01-1.13 3.01-1.13.61 1.51.23 2.63.12 2.91.71.77 1.13 1.75 1.13 2.95 0 4.23-2.57 5.16-5.02 5.43.39.34.74 1.02.74 2.06v2.97c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"
+              /></svg
+            >GitHub</a
+          >
+          <button class="primary" id="open">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6" /></svg
+            >Open PDF
+          </button>
+        </div>
+      </div>
+    </header>
+    <input type="file" accept="application/pdf,.pdf" hidden id="upload" />
+    <main class="shell">
+      <section id="brief" class="view">
+        <div class="scene">
+          <div id="map"></div>
+          <div class="sceneWords">
+            <div class="eyebrow"><i></i> Site A &nbsp; / &nbsp; Synthetic portfolio</div>
+            <h1 id="headline">Can we release<br /><em>80 desks?</em></h1>
+            <p id="verdict" aria-live="polite"></p>
+            <div class="flex">
+              <button class="lime" id="adjust">Edit assumptions <span>↗</span></button
+              ><a class="quiet" href="#lease">Trace the fee <span>→</span></a>
+            </div>
+          </div>
+          <div class="mapCaption">People / desks <b>·</b> Simultaneous peak</div>
+        </div>
+        <div class="board">
+          <div class="flex group">
+            <strong>Site A peak</strong>
+            <div class="segments" id="peaks">
+              <button data-a="231">231</button><button data-a="235">235 <small>+4</small></button
+              ><button data-a="244">244</button>
+            </div>
+          </div>
+          <div class="flex group">
+            <strong>Horizon</strong>
+            <div class="segments" id="horizons">
+              <button data-y="1">1 yr</button><button data-y="3">3 yrs</button
+              ><button data-y="5">5 yrs</button>
+            </div>
+          </div>
+          <div class="flex group"><strong>Lease</strong><button class="gate" id="gate"></button></div>
+          <button class="reset" id="reset">↺ &nbsp;Reset</button>
+        </div>
+        <div id="customNote"></div>
+        <div class="sectionHead">
+          <div>
+            <h2>Compare layouts</h2>
+            <p id="explain"></p>
+          </div>
+          <div class="segments switch">
+            <button id="tableToggle" aria-pressed="true">Table</button
+            ><button id="plotToggle" aria-pressed="false">Trade-offs</button>
+          </div>
+        </div>
+        <div class="split">
+          <div class="panel">
+            <div id="list" class="scroll"></div>
+            <div id="chart" hidden></div>
+            <div class="key" id="key"></div>
+          </div>
+          <aside class="panel" id="summary"></aside>
+        </div>
+        <details class="method">
+          <summary>Inputs, corrections and cost calculation</summary>
+          <div id="arithmetic"></div>
+        </details>
+        <div class="bottomActions">
+          <button class="outline" id="download">Export scenario ↓</button
+          ><button class="outline" id="print">Print brief ↗</button>
+        </div>
+      </section>
+      <section id="lease" class="view" hidden>
+        <div class="intro">
+          <div class="eyebrow">01 &nbsp; / &nbsp; Source review</div>
+          <h1>Check the lease.</h1>
+          <p>Trace a term back to the page. Keep contractual evidence separate from planning assumptions.</p>
+        </div>
+        <div class="panel drop" id="drop">
+          <div>
+            <b id="mode">Browser search · PDF.js</b>
+            <p id="modeText">
+              Open an English PDF to search and highlight pages on this device. Run the local Mac edition for
+              Qwen inference.
+            </p>
+          </div>
+          <div class="flex" style="gap: 10px; flex-wrap: wrap">
+            <button id="tryFile" class="outline">Try sample PDF</button
+            ><button id="choose" class="primary">Choose PDF &nbsp; ↑</button>
+          </div>
+        </div>
+        <div id="pdfState" role="status"></div>
+        <div id="reading" hidden>
+          <div class="sectionHead">
+            <div>
+              <h2 id="filename"></h2>
+              <p id="meta"></p>
+            </div>
+            <button class="outline" id="closeDoc">Remove PDF</button>
+          </div>
+          <div class="panel scope">
+            <div>
+              <label>First page <input id="start" type="number" min="1" /></label
+              ><label>Last page <input id="end" type="number" min="1" /></label>
+            </div>
+            <button class="outline" id="filter">Filter pages</button
+            ><button class="primary" id="analyse" hidden>Run local Qwen</button
+            ><button class="outline" id="linkDoc">Set assumptions ↗</button>
+            <p>
+              Use one lease at a time. A filing can contain unrelated exhibits. A search hit is a lead for
+              review.
+            </p>
+          </div>
+          <div id="modelState" role="status"></div>
+          <div class="readingGrid">
+            <div id="hits" class="panel"></div>
+            <div class="panel page">
+              <div class="paging">
+                <button class="outline" id="prev" aria-label="Previous page">←</button
+                ><label>Go to page <input id="pageNum" type="number" min="1" /></label
+                ><button class="outline" id="next" aria-label="Next page">→</button>
+              </div>
+              <canvas id="paper"></canvas>
+            </div>
+          </div>
+        </div>
+        <div id="example">
+          <div class="sectionHead">
+            <div>
+              <h2>SmartKem · Manchester</h2>
+              <p>Public filing, 2025 · Saved local Qwen run · Exhibit 10.4, PDF pages 27–80</p>
+            </div>
+            <a class="outline" id="filing" target="_blank" rel="noopener">Open original ↗</a>
+          </div>
+          <div class="split evidence">
+            <div class="panel" id="facts"></div>
+            <aside class="panel">
+              <div class="eyebrow">Adviser review</div>
+              <h3>Is the move available?</h3>
+              <p>
+                Six calendar months before 16 April 2027 gives <b>16 October 2026</b>. That date had passed by
+                this study’s 16 December 2026 snapshot.
+              </p>
+              <p>
+                Check earlier service, outstanding sums, vacancy, waiver and later agreements. No notice or
+                payment is evidenced here.
+              </p>
+              <button id="exampleHold" class="primary">See the case on hold →</button>
+            </aside>
+          </div>
+          <div class="panel model contrastCase" id="sensitivity">
+            <div class="eyebrow">Sensitivity test &nbsp; / &nbsp; Two historical sources</div>
+            <h3>Can one payment change the shortlist?</h3>
+            <p>
+              Hold 270 desks, 235 people and three years constant. The one-off fee can reach
+              <b>£255,000</b> before staying becomes cheaper. Compare the SmartKem figure with the sum in a
+              different lease, ADC Therapeutics at White City.
+            </p>
+            <p>
+              ADC’s operative definition is on
+              <a id="adcDate" target="_blank" rel="noopener">PDF p. 464 ↗</a>. Its 28 January 2026 date has
+              passed. The <a id="adcFee" target="_blank" rel="noopener">payment on p. 488 ↗</a> is £300,000
+              plus applicable VAT. The frozen reader missed the correct date page. This retest uses the later
+              correction.
+            </p>
+            <p>
+              Both buttons assume a valid exit for illustration only. They reset counts and horizon and
+              exclude VAT. The two properties are unrelated to the synthetic offices.
+            </p>
+            <div class="flex" style="gap: 10px; flex-wrap: wrap">
+              <button class="outline" id="replayBase">Simulate £105,188.50 →</button
+              ><button class="primary" id="replayD">Simulate £300,000 →</button>
+            </div>
+          </div>
+        </div>
+        <details class="method" open>
+          <summary>Run a full analysis on your Mac</summary>
+          <p>
+            Download the
+            <a href="https://github.com/rongsenzhang/leaselab" target="_blank" rel="noopener">repository ↗</a
+            >. Run <code>setup.command</code> once, then <code>Open_Lab.command</code> or
+            <code>Open_Notebook.command</code>. The local edition pairs this review with Qwen3 4B, exact
+            source spans and optional Apple Vision OCR. A model match still needs human interpretation.
+          </p>
+        </details>
+      </section>
+      <section id="research" class="view" hidden></section>
+      <footer>
+        <span>LeaseLab &nbsp; / &nbsp; Independent research prototype</span
+        ><span>Simulated decisions · No legal advice or authority to act</span>
+      </footer>
+    </main>
+    <dialog id="editor">
+      <form id="editForm">
+        <div class="sectionHead">
+          <h2>Assumptions</h2>
+          <button type="button" class="reset" id="cancel" aria-label="Close">✕</button>
+        </div>
+        <p id="binding"></p>
+        <div class="fields">
+          <label>Site A<input type="number" required min="0" max="999" name="a" /></label
+          ><label>Site B<input type="number" required min="0" max="999" name="b" /></label
+          ><label>Site C<input type="number" required min="0" max="999" name="c" /></label>
+        </div>
+        <label
+          >One-off break payment (£)<input
+            type="number"
+            min="0"
+            max="100000000"
+            step=".01"
+            name="fee"
+            placeholder="Unknown · keep moves on hold"
+        /></label>
+        <p id="feeNote"></p>
+        <button type="button" class="outline" id="copyFee" hidden>Use candidate as an assumption</button>
+        <label class="check"
+          ><input type="checkbox" name="sim" />Assume a valid exit for this hypothetical comparison</label
+        >
+        <label
+          >Reason or scenario note<input
+            name="note"
+            maxlength="240"
+            placeholder="Explain any hypothetical inputs"
+        /></label>
+        <p>
+          Leaving the payment blank keeps all moves on hold. Enter zero only as a deliberate assumption. No
+          legal action is taken.
+        </p>
+        <button class="primary" type="submit">Update comparison →</button>
+      </form>
+    </dialog>
+    <noscript>This interactive study requires JavaScript.</noscript>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

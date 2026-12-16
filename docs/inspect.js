@@ -4,16 +4,21 @@ import { AnnotationMode, getDocument, GlobalWorkerOptions, Util } from "./vendor
 GlobalWorkerOptions.workerSrc = new URL("./vendor/pdf.worker.min.mjs", import.meta.url).href;
 const MAX_BYTES = 64 * 1024 * 1024;
 const MAX_HITS = 80;
-const TERM = /\b(?:break(?:[- ](?:date|clause|right|option|notice|premium|payment|fee)s?)?|(?:early )?terminat(?:ion|e|es|ed|ing)|determin(?:e|es|ed|ing|ation)|earl(?:y|ier) end)\b/gi;
+const TERM =
+  /\b(?:break(?:[- ](?:date|clause|right|option|notice|premium|payment|fee)s?)?|(?:early )?terminat(?:ion|e|es|ed|ing)|determin(?:e|es|ed|ing|ation)|earl(?:y|ier) end)\b/gi;
 const drawing = new WeakMap();
 
 // PDF.js supplies explicit spaces and end-of-line flags, even for some split runs.
 async function pageText(page) {
   const reader = page.streamTextContent().getReader();
   const runs = [];
-  let text = "", newLine = false;
+  let text = "",
+    newLine = false;
   function append(item) {
-    const word = item.str?.normalize("NFKC").replace(/\s+/g, " ").replace(/\u00ad/g, "");
+    const word = item.str
+      ?.normalize("NFKC")
+      .replace(/\s+/g, " ")
+      .replace(/\u00ad/g, "");
     if (word?.trim()) {
       if (newLine && /[a-z][\u2010-]$/i.test(text) && /^[a-z]/i.test(word)) {
         text = text.slice(0, -1);
@@ -55,14 +60,21 @@ function relevance(term, clip) {
 }
 
 function candidates(page, text, runs, best) {
-  let cursor = 0, last = -Infinity, count = 0;
+  let cursor = 0,
+    last = -Infinity,
+    count = 0;
   for (const match of text.matchAll(TERM)) {
-    const term = match[0], start = match.index, end = start + term.length;
+    const term = match[0],
+      start = match.index,
+      end = start + term.length;
     if (start - last < 75 && term.toLowerCase() === best.at(-1)?.hit.term.toLowerCase()) continue;
     const left = text.slice(Math.max(0, start - 112), start);
     const right = text.slice(end, end + 208);
-    const clip = ((start > 112 ? left.replace(/^\S+/, "") : left) + term +
-      (end + 208 < text.length ? right.replace(/\S+$/, "") : right)).trim();
+    const clip = (
+      (start > 112 ? left.replace(/^\S+/, "") : left) +
+      term +
+      (end + 208 < text.length ? right.replace(/\S+$/, "") : right)
+    ).trim();
     const score = relevance(term, clip);
     if (++count > 120) break;
     last = start;
@@ -72,9 +84,12 @@ function candidates(page, text, runs, best) {
       const { item, start: a, end: b } = runs[i];
       if (b <= a) continue;
       boxes.push({
-        transform: item.transform, width: item.width, font: item.fontName,
+        transform: item.transform,
+        width: item.width,
+        font: item.fontName,
         line: b - a <= 600 ? text.slice(a, b) : "",
-        from: Math.max(0, (start - a) / (b - a)), to: Math.min(1, (end - a) / (b - a))
+        from: Math.max(0, (start - a) / (b - a)),
+        to: Math.min(1, (end - a) / (b - a)),
       });
     }
     best.push({ hit: { page, text: clip, term }, boxes, score, start });
@@ -87,19 +102,23 @@ function candidates(page, text, runs, best) {
 function highlight(ctx, viewport, boxes) {
   for (const box of boxes) {
     const [a, b, c, d, x, y] = Util.transform(viewport.transform, box.transform);
-    const height = Math.hypot(c, d), width = box.width * viewport.scale;
+    const height = Math.hypot(c, d),
+      width = box.width * viewport.scale;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(Math.atan2(b, a));
     // Fit measured character advances to the original PDF run width.
     ctx.font = '32px "' + box.font + '", serif';
     const measured = ctx.measureText(box.line).width;
-    const offset = fraction => measured > 0
-      ? width * ctx.measureText(box.line.slice(0, Math.round(fraction * box.line.length))).width / measured
-      : width * fraction;
-    const left = offset(box.from), right = offset(box.to);
+    const offset = (fraction) =>
+      measured > 0
+        ? (width * ctx.measureText(box.line.slice(0, Math.round(fraction * box.line.length))).width) /
+          measured
+        : width * fraction;
+    const left = offset(box.from),
+      right = offset(box.to);
     ctx.fillStyle = "rgba(255, 192, 0, .42)";
-    ctx.fillRect(left - 3, -.9 * height, right - left + 6, 1.2 * height);
+    ctx.fillRect(left - 3, -0.9 * height, right - left + 6, 1.2 * height);
     ctx.restore();
   }
 }
@@ -131,11 +150,17 @@ async function read(data, progress) {
   }
   if (!globalThis.crypto?.subtle) throw new Error("Open this demo on localhost or HTTPS.");
   const digest = await crypto.subtle.digest("SHA-256", data);
-  const hash = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, "0")).join("");
+  const hash = Array.from(new Uint8Array(digest), (x) => x.toString(16).padStart(2, "0")).join("");
   const task = getDocument({
-    data, useWorkerFetch: false, disableWorkerRendering: true, useWasm: false,
-    enableXfa: false, useSystemFonts: true, disableAutoFetch: true,
-    maxImageSize: 16_777_216, canvasMaxAreaInBytes: 64 * 1024 * 1024
+    data,
+    useWorkerFetch: false,
+    disableWorkerRendering: true,
+    useWasm: false,
+    enableXfa: false,
+    useSystemFonts: true,
+    disableAutoFetch: true,
+    maxImageSize: 16_777_216,
+    canvasMaxAreaInBytes: 64 * 1024 * 1024,
   });
   const best = [];
   let closed = false;
@@ -162,7 +187,7 @@ async function read(data, progress) {
       }
       progress?.(p, pages);
     }
-    const hits = best.map(row => row.hit);
+    const hits = best.map((row) => row.hit);
 
     async function render(hit, canvas) {
       if (closed) throw new Error("This PDF has been closed.");
@@ -183,31 +208,40 @@ async function read(data, progress) {
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
         const ctx = canvas.getContext("2d", { alpha: false });
-        ticket.job = page.render({ canvas, canvasContext: ctx, viewport, annotationMode: AnnotationMode.DISABLE });
+        ticket.job = page.render({
+          canvas,
+          canvasContext: ctx,
+          viewport,
+          annotationMode: AnnotationMode.DISABLE,
+        });
         await ticket.job.promise;
         if (closed || drawing.get(canvas) !== ticket) return;
-        const row = best.find(r => r.hit === hit) ?? best.find(r =>
-          r.hit.page === hit.page && r.hit.term === hit.term && r.hit.text === hit.text);
+        const row =
+          best.find((r) => r.hit === hit) ??
+          best.find((r) => r.hit.page === hit.page && r.hit.term === hit.term && r.hit.text === hit.text);
         if (Array.isArray(hit.sourceBoxes)) {
           // PyMuPDF locates unrotated words from the top left of the crop
           // box. Convert to PDF coordinates before applying viewport rotation.
-          const [left,,,top] = page.view;
+          const [left, , , top] = page.view;
           ctx.save();
           ctx.globalCompositeOperation = "multiply";
           ctx.fillStyle = "rgba(255, 218, 49, .62)";
-          for (const [l,t,r,b] of hit.sourceBoxes) {
-            const [a,c0,c,d,e,f] = viewport.transform;
+          for (const [l, t, r, b] of hit.sourceBoxes) {
+            const [a, c0, c, d, e, f] = viewport.transform;
             const fromSource = (px, py) => {
-              const x = left + px / page.userUnit, y = top - py / page.userUnit;
-              return [a*x + c*y + e, c0*x + d*y + f];
+              const x = left + px / page.userUnit,
+                y = top - py / page.userUnit;
+              return [a * x + c * y + e, c0 * x + d * y + f];
             };
-            const [x,y] = fromSource(l,t), [u,v] = fromSource(r,b);
-            ctx.fillRect(Math.min(x,u)-1, Math.min(y,v)-1, Math.abs(u-x)+2, Math.abs(v-y)+2);
+            const [x, y] = fromSource(l, t),
+              [u, v] = fromSource(r, b);
+            ctx.fillRect(Math.min(x, u) - 1, Math.min(y, v) - 1, Math.abs(u - x) + 2, Math.abs(v - y) + 2);
           }
           ctx.restore();
         } else if (row) highlight(ctx, viewport, row.boxes);
       } catch (error) {
-        if (!closed && drawing.get(canvas) === ticket && error.name !== "RenderingCancelledException") throw error;
+        if (!closed && drawing.get(canvas) === ticket && error.name !== "RenderingCancelledException")
+          throw error;
       } finally {
         if (drawing.get(canvas) === ticket) drawing.delete(canvas);
         page?.cleanup();

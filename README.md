@@ -56,3 +56,11 @@ node tests/solve.mjs
 The browser checks above use Node 24. To rerun the saved experiments in a separate Python 3.12 environment, install `research/requirements.txt`, change into `research/` and run `python experiments.py`, `python bdg2.py` and `python sensitivity.py`. See the [experiment notes](research/README_ZH.md) for splits and interpretation. No third-party lease PDFs, raw meter readings or model weights are redistributed. The two-page training PDF is fictional and can be rebuilt with `python -m tools.fixture` in the MLX environment.
 
 The interface uses locally served [PDF.js](docs/vendor/README.md), [DM Sans](docs/type/dm-sans-OFL.txt) and [Newsreader](docs/type/newsreader-OFL.txt). The sample inputs and measurements are provided for research and demonstration.
+
+### Reproduce the four-case retest
+
+On the configured Mac, `python -m tools.evaluate --download` retrieves missing public filings into the ignored `private/challenge` directory, verifies the bytes and uses the one-based page ranges in [exhibits.json](tests/exhibits.json). The labels are compared only after generation. Run `python -m tools.evaluate --whole` next for the unscored whole-file diagnostic. These are regression checks of the current code, not new blind tests.
+
+For the cost sensitivity experiment, open **Lease evidence** and scroll to **Can one payment change the shortlist?** Keep 270 desks, three years and a peak of 235. The modelled break-even fee is £255,000. Substituting the £300,000 historical ADC amount for the separate SmartKem amount turns a £149,811.50 saving into £45,000 of additional cost. The hypothetical exercise uses only the fee as a parameter. Neither tenant's actual move or notice history is known.
+
+With Playwright and its Chromium and WebKit binaries available to Node, run `node tests/site.cjs` against the public site or pass the local server URL as its first argument. It exercises both historical scenarios, a fictional PDF, rendered highlights, cleared assumptions, decision controls and five viewport widths. It checks for unexpected network requests on that path.

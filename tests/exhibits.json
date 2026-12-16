@@ -1,0 +1,82 @@
+{
+  "A": {
+    "url": "https://www.adaptimmune.com/investors-and-media/sec-filings/all-sec-filings/content/0001104659-18-017694/0001104659-18-017694.pdf",
+    "pages": [
+      123,
+      141
+    ],
+    "sha256": "5ae9caf8389c089055fdcc0227c3a2edd8f11aa5f888ca8d7d8cb90514859c52",
+    "expected": {
+      "right": [
+        "tenant",
+        133
+      ],
+      "notice": [
+        12,
+        133
+      ]
+    }
+  },
+  "B": {
+    "url": "https://www.immunocore.com/investors/financials-filings/sec-filings/content/0001140361-21-001312/0001140361-21-001312.pdf",
+    "pages": [
+      858,
+      888
+    ],
+    "sha256": "b5822cb2b5031e82c2a23c45c242fe7aa2dc08525b7cf041e24a5a21d58dceae",
+    "expected": {
+      "right": [
+        "tenant",
+        877
+      ],
+      "notice": [
+        6,
+        877
+      ]
+    }
+  },
+  "C": {
+    "url": "https://www.london.gov.uk/media/112063/download",
+    "pages": [
+      1,
+      35
+    ],
+    "sha256": "a6edf0daeded5a9a5b5053fd63756181efb32f5304cb2a9f8fe407aed5410e63",
+    "expected": {
+      "right": [
+        "tenant",
+        23
+      ],
+      "notice": [
+        6,
+        23
+      ]
+    }
+  },
+  "D": {
+    "url": "https://app.quotemedia.com/data/downloadFiling?webmasterId=101533&ref=115732338&type=PDF&symbol=ADCT&companyName=ADC+Therapeutics+SA&formType=20-F&dateFiled=2021-03-18",
+    "pages": [
+      459,
+      491
+    ],
+    "sha256": "ac93f75e6278ce0fe7288e9939e919284adf69525702d72729aa453bbc04a726",
+    "expected": {
+      "right": [
+        "tenant",
+        488
+      ],
+      "notice": [
+        6,
+        488
+      ],
+      "timing": [
+        "2026-01-28",
+        464
+      ],
+      "payment": [
+        300000,
+        488
+      ]
+    }
+  }
+}

@@ -7,9 +7,7 @@ const OPTIONS = [
   [265, 1240000, 450000, 325000, true],
   [285, 1280000, 350000, 410000, true],
 ];
-const FIELDS = new Set([
-  "peak_a", "peak_b", "peak_c", "break_payment_gbp", "horizon_years", "lease_ok",
-]);
+const FIELDS = new Set(["peak_a", "peak_b", "peak_c", "break_payment_gbp", "horizon_years", "lease_ok"]);
 
 function integer(value, name, low, high) {
   if (!Number.isInteger(value) || value < low || value > high) {
@@ -45,21 +43,29 @@ function dominates(x, y) {
 }
 
 function capacities(rows) {
-  return rows.map(row => row.capacity_a).sort((a, b) => a - b);
+  return rows.map((row) => row.capacity_a).sort((a, b) => a - b);
 }
 
 /** Evaluate one synchronous snapshot. This does not authorise an exit. */
 export function evaluate(options = {}) {
-  if (!options || typeof options !== "object" || Array.isArray(options) ||
-      ![Object.prototype, null].includes(Object.getPrototypeOf(options))) {
+  if (
+    !options ||
+    typeof options !== "object" ||
+    Array.isArray(options) ||
+    ![Object.prototype, null].includes(Object.getPrototypeOf(options))
+  ) {
     throw new TypeError("Expected a plain object of planning inputs");
   }
   for (const field of Object.keys(options)) {
     if (!FIELDS.has(field)) throw new TypeError("Unexpected planning input: " + field);
   }
   const {
-    peak_a = 235, peak_b = 168, peak_c = 89, break_payment_gbp = null,
-    horizon_years = 3, lease_ok = false,
+    peak_a = 235,
+    peak_b = 168,
+    peak_c = 89,
+    break_payment_gbp = null,
+    horizon_years = 3,
+    lease_ok = false,
   } = options;
   integer(peak_a, "peak_a", 0, 999);
   integer(peak_b, "peak_b", 0, 999);
@@ -68,43 +74,61 @@ export function evaluate(options = {}) {
   if (typeof lease_ok !== "boolean") throw new TypeError("lease_ok must be a boolean");
   const fee = feeInPence(break_payment_gbp);
   const peak_all = peak_a + peak_b + peak_c;
-  const rows = OPTIONS.map(([capacity_a, annual_non_electric_gbp, annual_electricity_kwh, one_off_gbp, extra]) => {
-    const moving = capacity_a !== 350;
-    const capacity_all = capacity_a + 300;
-    const limit_a = Math.floor(90 * capacity_a / 100);
-    const margins = {A: limit_a - peak_a, B: 180 - peak_b, C: 90 - peak_c};
-    const breaches = Object.keys(margins).filter(site => margins[site] < 0);
-    const reasons = [];
-    if (moving && !lease_ok) reasons.push("Lease evidence needs review");
-    if (moving && fee === null) reasons.push("Break payment unknown");
-    const hold = reasons.length > 0;
-    if (breaches.length) reasons.push("Above planning limit at " + breaches.join(", "));
-    const annual = annual_non_electric_gbp * 100 + annual_electricity_kwh * 25;
-    const cost_pence = moving && fee === null ? null :
-      annual * horizon_years + one_off_gbp * 100 + (moving ? fee : 0);
-    return {
-      capacity_a, annual_non_electric_gbp, annual_electricity_kwh, one_off_gbp, extra,
-      peak_a, peak_all, capacity_all, limit_a, margin: margins.A, margins, breaches,
-      utilisation_a_pct: percent(peak_a, capacity_a),
-      utilisation_all_pct: percent(peak_all, capacity_all),
-      cost_pence, cost_gbp: cost_pence === null ? null : cost_pence / 100,
-      feasible: !reasons.length, status: hold ? "hold" : breaches.length ? "over_limit" : "eligible",
-      reason: reasons.join(". "), pareto: false, dominated_by: [],
-    };
-  });
-  const base = rows.find(r => r.capacity_a === 350).cost_pence;
+  const rows = OPTIONS.map(
+    ([capacity_a, annual_non_electric_gbp, annual_electricity_kwh, one_off_gbp, extra]) => {
+      const moving = capacity_a !== 350;
+      const capacity_all = capacity_a + 300;
+      const limit_a = Math.floor((90 * capacity_a) / 100);
+      const margins = { A: limit_a - peak_a, B: 180 - peak_b, C: 90 - peak_c };
+      const breaches = Object.keys(margins).filter((site) => margins[site] < 0);
+      const reasons = [];
+      if (moving && !lease_ok) reasons.push("Lease evidence needs review");
+      if (moving && fee === null) reasons.push("Break payment unknown");
+      const hold = reasons.length > 0;
+      if (breaches.length) reasons.push("Above planning limit at " + breaches.join(", "));
+      const annual = annual_non_electric_gbp * 100 + annual_electricity_kwh * 25;
+      const cost_pence =
+        moving && fee === null ? null : annual * horizon_years + one_off_gbp * 100 + (moving ? fee : 0);
+      return {
+        capacity_a,
+        annual_non_electric_gbp,
+        annual_electricity_kwh,
+        one_off_gbp,
+        extra,
+        peak_a,
+        peak_all,
+        capacity_all,
+        limit_a,
+        margin: margins.A,
+        margins,
+        breaches,
+        utilisation_a_pct: percent(peak_a, capacity_a),
+        utilisation_all_pct: percent(peak_all, capacity_all),
+        cost_pence,
+        cost_gbp: cost_pence === null ? null : cost_pence / 100,
+        feasible: !reasons.length,
+        status: hold ? "hold" : breaches.length ? "over_limit" : "eligible",
+        reason: reasons.join(". "),
+        pareto: false,
+        dominated_by: [],
+      };
+    },
+  );
+  const base = rows.find((r) => r.capacity_a === 350).cost_pence;
   for (const row of rows) {
     row.saving_gbp = row.cost_pence === null ? null : (base - row.cost_pence) / 100;
     if (!row.feasible) continue;
-    row.dominated_by = capacities(rows.filter(other => dominates(other, row)));
+    row.dominated_by = capacities(rows.filter((other) => dominates(other, row)));
     row.pareto = !row.dominated_by.length;
     row.status = row.pareto ? "frontier" : "dominated";
-    row.reason = row.pareto ? "No eligible option improves one objective without worsening another" :
-      "Dominated by " + row.dominated_by.join(", ");
+    row.reason = row.pareto
+      ? "No eligible option improves one objective without worsening another"
+      : "Dominated by " + row.dominated_by.join(", ");
   }
   return {
-    inputs: {peak_a, peak_b, peak_c, lease_ok, break_payment_gbp, horizon_years},
-    min_desks_a: Math.ceil(100 * peak_a / 90), rows,
-    frontier: capacities(rows.filter(row => row.pareto)),
+    inputs: { peak_a, peak_b, peak_c, lease_ok, break_payment_gbp, horizon_years },
+    min_desks_a: Math.ceil((100 * peak_a) / 90),
+    rows,
+    frontier: capacities(rows.filter((row) => row.pareto)),
   };
 }
