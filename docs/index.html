@@ -12,6 +12,7 @@
     <link rel="icon" href="icon.svg" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="review.css" />
+    <link rel="stylesheet" href="exit.css" />
   </head>
   <body>
     <header>
@@ -55,7 +56,9 @@
         <div class="scene">
           <div id="map"></div>
           <div class="sceneWords">
-            <div class="eyebrow"><i></i> Site A &nbsp; / &nbsp; Synthetic portfolio</div>
+            <div class="eyebrow">
+              <i></i> Site A &nbsp; / &nbsp; <span id="studyMode">Synthetic portfolio</span>
+            </div>
             <h1 id="headline">Can we release<br /><em>80 desks?</em></h1>
             <p id="verdict" aria-live="polite"></p>
             <div class="flex">
@@ -84,6 +87,91 @@
           <button class="reset" id="reset">↺ &nbsp;Reset</button>
         </div>
         <div id="customNote"></div>
+        <section class="panel" id="exitPlan" hidden>
+          <div class="topline">
+            <div>
+              <div class="eyebrow">Exit review &nbsp; / &nbsp; Site A</div>
+              <h2>When can we move?</h2>
+              <p id="origin4"></p>
+            </div>
+            <strong id="status4"></strong>
+          </div>
+          <div class="rail4">
+            <div><span>Effective notice</span><b id="effective4"></b><small id="late4"></small></div>
+            <div><span>Planning cut-off</span><b id="cutoff"></b><small>Calendar months</small></div>
+            <div><span>Proposed exit</span><b id="exit4"></b><small>Operating change</small></div>
+            <div><span>Horizon ends</span><b id="end4"></b><small>Exclusive</small></div>
+          </div>
+          <div id="other4"></div>
+          <form id="termsForm">
+            <div class="cols4">
+              <div>
+                <h3>01 &nbsp; Dates &amp; notice</h3>
+                <div class="grid4">
+                  <label>Planning date<input id="asOf" type="date" /></label>
+                  <label>Break option<select id="pickDate"></select></label>
+                  <label>Reviewed exit date<input id="exitDate" type="date" /></label>
+                  <label
+                    >Notice in months<input id="months" type="number" min="1" max="120" step="1"
+                  /></label>
+                  <label>Effective notice date<input id="effective" type="date" /></label>
+                </div>
+                <label
+                  >Service assumption<select id="delivery">
+                    <option value="review">Check delivery rules</option>
+                    <option value="planned">Plan timely service</option>
+                    <option value="served">Assume already served</option>
+                  </select></label
+                >
+                <p>
+                  Use receipt or deemed service, not the posting date. Check calendar rules and delivery
+                  provisions separately. <span id="service4"></span>
+                </p>
+                <h3>02 &nbsp; Payment basis</h3>
+                <select id="feeBasis" aria-label="Fee basis"></select>
+                <p id="fee4"></p>
+                <div data-basis="range" class="grid4">
+                  <label>Low (£)<input id="feeLow" type="number" min="0" step="0.01" /></label
+                  ><label>High (£)<input id="feeHigh" type="number" min="0" step="0.01" /></label>
+                </div>
+                <div data-basis="formula" class="grid4">
+                  <label>Annual rent (£)<input id="annualRent" type="number" min="0" step="0.01" /></label
+                  ><label
+                    >Months of rent<input id="factor" type="number" min="0.01" max="120" step="0.01"
+                  /></label>
+                </div>
+                <label data-basis="estimate"
+                  >Scenario fee (£)<input id="estimate" type="number" min="0" max="100000000" step="0.01"
+                /></label>
+                <label id="noteLabel"
+                  >Scenario note<input
+                    id="reason4"
+                    type="text"
+                    maxlength="240"
+                    placeholder="Record reviewed figures or assumptions"
+                /></label>
+              </div>
+              <div>
+                <div class="topline">
+                  <h3>03 &nbsp; Exercise conditions</h3>
+                  <button type="button" class="ref4" id="clearChecks">Clear checks</button>
+                </div>
+                <p>
+                  Each answer is a scenario assumption. Confirm the full document, including terms the reader
+                  may have missed.
+                </p>
+                <div id="conditionList"></div>
+                <div class="priceBox4">
+                  <div><span>Days after exit</span><b id="days4"></b></div>
+                  <div><span>Break-even fee</span><b id="headroom4"></b></div>
+                  <p id="range4"></p>
+                </div>
+              </div>
+            </div>
+          </form>
+          <div id="blocks4" role="status"></div>
+        </section>
+
         <div class="sectionHead">
           <div>
             <h2>Compare layouts</h2>
@@ -114,16 +202,17 @@
       <section id="lease" class="view" hidden>
         <div class="inbox" id="drop">
           <div>
-            <div class="eyebrow"><i></i> LeaseLab 03 &nbsp; / &nbsp; Live analysis</div>
-            <h1>Read the whole file.</h1>
+            <div class="eyebrow"><i></i> LeaseLab 04 &nbsp; / &nbsp; Live analysis</div>
+            <h1>Can we exit in time?</h1>
             <p id="modeText">
-              Drop an English PDF here. Find separate leases, review the source pages and test a move across
-              three sites.
+              Drop an English PDF here. Find each lease, check notice and handback requirements, then compare
+              three sites even if the fee is unknown.
             </p>
             <div class="sourceActions">
               <button id="choose" class="lime">Choose PDF &nbsp; ↑</button>
               <button id="tryPair" class="soft">Try two leases &nbsp; →</button>
-              <button id="tryFile" class="plain">Saved example</button>
+              <button id="tryOptions" class="soft">No fixed fee &nbsp; →</button
+              ><button id="tryFile" class="plain">Saved example</button>
             </div>
           </div>
           <div class="engineCard">
@@ -143,10 +232,16 @@
             </div>
             <b id="mode">Qwen3 · In your browser</b>
             <p>
-              No sign-in or API key. Your file stays on your device. First live run downloads a 397 MB model
-              from Hugging Face.
+              No sign-in or API key. Your file stays on your device. First browser run downloads the selected
+              model from Hugging Face.
             </p>
-            <span id="modelReady">English text · PDF up to 64 MiB</span>
+            <label id="engineSelect"
+              >Analysis model<select id="engine">
+                <option value="small">Qwen3 0.6B · 397 MB</option>
+                <option value="medium">Qwen3 1.7B · 1.11 GB</option>
+              </select></label
+            ><label class="learn4"><input type="checkbox" id="learned" /> CUAD ranking for the next PDF</label
+            ><span id="modelReady">English text · PDF up to 64 MiB</span>
           </div>
         </div>
         <div id="pdfState" role="status"></div>
@@ -168,7 +263,7 @@
                 <p id="rangeHelp"></p>
               </div>
               <div class="sourceActions">
-                <button class="outline" id="analyse" hidden>Run Mac Qwen 4B</button>
+                <button class="outline" id="analyse" hidden>Mac 4B · legacy</button>
                 <button class="outline" id="runOne">Analyse selected</button>
                 <button class="primary" id="runAll">Analyse all with Qwen &nbsp; →</button>
                 <button class="outline" id="stop" hidden>Stop</button>
@@ -207,6 +302,10 @@
               </details>
             </div>
           </section>
+          <section id="secondPanel" hidden>
+            <button id="discover" class="outline">Second read · Qwen3.6 35B</button>
+            <div id="discovered" aria-live="polite"></div>
+          </section>
           <div id="modelState" role="status"></div>
           <section id="resultCard" hidden class="panel">
             <div class="topline">
@@ -217,6 +316,7 @@
               <button class="primary" id="applyResult" hidden>Compare three sites →</button>
             </div>
             <div id="values"></div>
+            <div id="termEvidence"></div>
             <div id="parties" hidden></div>
             <p id="question"></p>
             <div id="scenarioHint"></div>
@@ -230,7 +330,7 @@
               <h3>Source pages</h3>
               <p id="hitHelp">Choose a passage to highlight the evidence.</p>
             </div>
-            <button class="outline" id="linkDoc">Set assumptions ↗</button>
+            <button class="outline" id="linkDoc">Edit site counts ↗</button>
           </div>
           <div class="readingGrid">
             <div id="hits" class="panel"></div>
@@ -255,7 +355,7 @@
           <div class="split evidence">
             <div class="panel" id="facts"></div>
             <aside class="panel">
-              <div class="eyebrow">Adviser review</div>
+              <div class="eyebrow">Saved example · immediate-move sensitivity</div>
               <h3>Is the move available?</h3>
               <p>
                 Six calendar months before 16 April 2027 gives <b>16 October 2026</b>. That date had passed by
@@ -296,17 +396,18 @@
         <details class="method" open>
           <summary>How the browser and Mac editions work</summary>
           <p>
-            Open a PDF or try the two fictional leases. The browser proposes page ranges from headings,
-            parties and document structure. Check the boundaries, then run Qwen3 0.6B locally with
-            WebAssembly. Rules shortlist clause candidates. Qwen selects evidence IDs or abstains and can
-            propose a review question. Code checks values and source spans, page locations and fees. A human
-            still checks the contract and authorises any real action.
+            Open a PDF or try the two fictional leases. Select No fixed fee to compare two break dates and a
+            range of potential charges. The browser proposes page ranges from headings, parties and document
+            structure. Check the boundaries, then run Qwen3 0.6B or 1.7B with WebAssembly. The optional CUAD
+            ranker changes the order of search hits. Rules shortlist clause candidates. Qwen selects evidence
+            IDs or abstains and can propose a review question. Code checks values and source spans, page
+            locations and fees. A human still checks the contract and authorises any real action.
             <br /><br />The
             <a href="https://github.com/rongsenzhang/leaselab" target="_blank" rel="noopener"
               >Mac edition ↗</a
             >
-            also offers Qwen3 4B with MLX through a loopback service and a Python notebook. The public site
-            has no inference server.
+            also supports Qwen3.6 35B-A3B and Qwen3 4B on Metal through a loopback service. A separate Python
+            notebook reproduces the earlier experiment. The public site has no inference server.
           </p>
         </details>
       </section>
@@ -328,30 +429,32 @@
           ><label>Site B<input type="number" required min="0" max="999" name="b" /></label
           ><label>Site C<input type="number" required min="0" max="999" name="c" /></label>
         </div>
-        <label
-          >One-off break payment (£)<input
-            type="number"
-            min="0"
-            max="100000000"
-            step=".01"
-            name="fee"
-            placeholder="Unknown · keep moves on hold"
-        /></label>
-        <p id="feeNote"></p>
-        <button type="button" class="outline" id="copyFee" hidden>Use candidate as an assumption</button>
-        <label class="check"
-          ><input type="checkbox" name="sim" />Assume a valid exit for this hypothetical comparison</label
-        >
-        <label
-          >Reason or scenario note<input
-            name="note"
-            maxlength="240"
-            placeholder="Explain any hypothetical inputs"
-        /></label>
-        <p>
-          Leaving the payment blank keeps all moves on hold. Enter zero only as a deliberate assumption. No
-          legal action is taken.
-        </p>
+        <div id="simpleFields">
+          <label
+            >One-off break payment (£)<input
+              type="number"
+              min="0"
+              max="100000000"
+              step=".01"
+              name="fee"
+              placeholder="Unknown · keep moves on hold"
+          /></label>
+          <p id="feeNote"></p>
+          <button type="button" class="outline" id="copyFee" hidden>Use candidate as an assumption</button>
+          <label class="check"
+            ><input type="checkbox" name="sim" />Assume a valid exit for this hypothetical comparison</label
+          >
+          <label
+            >Reason or scenario note<input
+              name="note"
+              maxlength="240"
+              placeholder="Explain any hypothetical inputs"
+          /></label>
+          <p>
+            Leaving the payment blank keeps all moves on hold. Enter zero only as a deliberate assumption. No
+            legal action is taken.
+          </p>
+        </div>
         <button class="primary" type="submit">Update comparison →</button>
       </form>
     </dialog>

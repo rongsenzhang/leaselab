@@ -1,3 +1,4 @@
+import { rankBonus } from "./ranker.js";
 // In-browser page search. No PDF data is sent to a service or persisted.
 import { AnnotationMode, getDocument, GlobalWorkerOptions, Util } from "./vendor/pdf.min.mjs";
 import { segment } from "./sections.js";
@@ -78,7 +79,7 @@ function relevance(term, clip) {
   return score;
 }
 
-function candidates(page, text, runs, best) {
+function candidates(page, text, runs, best, useLearned) {
   let cursor = 0,
     last = -Infinity,
     count = 0;
@@ -94,7 +95,7 @@ function candidates(page, text, runs, best) {
       term +
       (end + 208 < text.length ? right.replace(/\S+$/, "") : right)
     ).trim();
-    const score = relevance(term, clip);
+    const score = relevance(term, clip) + (useLearned ? rankBonus(clip) : 0);
     if (++count > 120) break;
     last = start;
     while (cursor < runs.length && runs[cursor].end <= start) cursor++;
@@ -237,12 +238,12 @@ function highlightOcr(ctx, words, start, end) {
   ctx.restore();
 }
 
-export async function inspect(file, progress) {
+export async function inspect(file, progress, useLearned = false) {
   checkSize(file.size);
-  return read(new Uint8Array(await file.arrayBuffer()), progress);
+  return read(new Uint8Array(await file.arrayBuffer()), progress, useLearned);
 }
 
-export async function openBytes(bytes, progress) {
+export async function openBytes(bytes, progress, useLearned = false) {
   if (!(bytes instanceof ArrayBuffer || ArrayBuffer.isView(bytes))) {
     throw new TypeError("Expected PDF bytes as an ArrayBuffer or typed array.");
   }
@@ -251,10 +252,10 @@ export async function openBytes(bytes, progress) {
   const view = ArrayBuffer.isView(bytes)
     ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
     : new Uint8Array(bytes);
-  return read(view.slice(), progress);
+  return read(view.slice(), progress, useLearned);
 }
 
-async function read(data, progress) {
+async function read(data, progress, useLearned = false) {
   if (!new TextDecoder().decode(data.subarray(0, 1024)).includes("%PDF-")) {
     throw new Error("Cannot find a PDF header in this file.");
   }
@@ -305,7 +306,7 @@ async function read(data, progress) {
         pageTexts.push(text);
         // Scans sometimes have a searchable footer or an electronic signature ID.
         if (sparse(text)) missing.add(p);
-        candidates(p, text, runs, best);
+        candidates(p, text, runs, best, useLearned);
       } finally {
         page.cleanup();
       }
@@ -317,7 +318,7 @@ async function read(data, progress) {
       sections.splice(0, sections.length, ...segment(pageTexts));
       for (const section of sections) {
         const inside = (p) => p >= section.start && p <= section.end;
-        if (ocrPages.some(inside) || missing.size > 40 || [...missing].some(inside)) {
+        if (ocrPages.some(inside) || missing.size > 160 || [...missing].some(inside)) {
           section.confidence = "review";
           section.reason += " Check OCR and any sparse pages against the original.";
         }
@@ -330,50 +331,59 @@ async function read(data, progress) {
       if (ongoing) throw new Error("OCR is already running.");
       signal?.throwIfAborted();
       if (!missing.size) return [];
-      if (missing.size > 40) {
+      if (missing.size > 160) {
         throw new RangeError(
-          "OCR supports at most 40 sparse pages. Select one lease in a smaller PDF. Unread pages remain unresolved.",
+          "OCR supports at most 160 sparse pages. Select one lease in a smaller PDF. Unread pages remain unresolved.",
         );
       }
       const controller = new AbortController();
       const cancel = () => controller.abort();
-      const canvas = document.createElement("canvas");
       const updates = new Map();
-      let ocr;
       ongoing = controller;
       signal?.addEventListener("abort", cancel, { once: true });
       try {
-        const total = missing.size;
+        const total = missing.size,
+          queue = [...missing];
         let done = 0;
         progress?.(done, total);
         controller.signal.throwIfAborted();
-        ocr = englishOcr(controller.signal);
-        await ocr.load();
-        for (const page of missing) {
-          controller.signal.throwIfAborted();
-          await render({ page }, canvas);
-          controller.signal.throwIfAborted();
-          const scanned = await ocr.read(canvas);
-          if (scanned && scanned.text.length > pageTexts[page - 1].length) updates.set(page, scanned);
-          progress?.(++done, total);
+        async function worker() {
+          const canvas = document.createElement("canvas");
+          const ocr = englishOcr(controller.signal);
+          try {
+            await ocr.load();
+            while (queue.length) {
+              controller.signal.throwIfAborted();
+              const page = queue.shift();
+              await render({ page }, canvas);
+              controller.signal.throwIfAborted();
+              const scanned = await ocr.read(canvas);
+              if (scanned && scanned.text.length > pageTexts[page - 1].length) updates.set(page, scanned);
+              progress?.(++done, total);
+            }
+          } finally {
+            ocr.stop();
+            canvas.width = canvas.height = 0;
+          }
         }
+        const workers = Math.min(total, 4, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2)));
+        await Promise.all(Array.from({ length: workers }, worker));
         // Commit together. Cancellation leaves all prior evidence intact.
         controller.signal.throwIfAborted();
-        for (const [page, { text, words }] of updates) {
+        for (const [page, { text, words }] of [...updates].sort((a, b) => a[0] - b[0])) {
           pageTexts[page - 1] = text;
           ocrWords.set(page, words);
           missing.delete(page);
           ocrPages.push(page);
           for (let i = best.length - 1; i >= 0; i--) if (best[i].hit.page === page) best.splice(i, 1);
-          candidates(page, text, [], best);
+          candidates(page, text, [], best, useLearned);
         }
         ocrPages.sort((a, b) => a - b);
         hits.splice(0, hits.length, ...best.map((row) => row.hit));
         refreshSections();
-        return [...updates.keys()];
+        return [...updates.keys()].sort((a, b) => a - b);
       } finally {
-        ocr?.stop();
-        canvas.width = canvas.height = 0;
+        controller.abort();
         ongoing = undefined;
         signal?.removeEventListener("abort", cancel);
       }

@@ -1,0 +1,262 @@
+#exitPlan {
+  padding: 28px;
+  margin: 18px 0 36px;
+  scroll-margin-top: 18px;
+}
+#exitPlan h2 {
+  margin: 8px 0 0;
+}
+#exitPlan p,
+#exitPlan small,
+#termEvidence small {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 7px 0 14px;
+  line-height: 1.5;
+}
+#exitPlan h3 {
+  font-size: 18px;
+  font-family: DM, sans-serif;
+  margin: 10px 0;
+  letter-spacing: -0.035em;
+}
+#status4 {
+  background: #f8e8d9;
+  color: #8a431e;
+  padding: 9px 16px;
+  border-radius: 30px;
+  font-size: 14px;
+}
+#status4.good4 {
+  color: #274831;
+  background: #dbf0d5;
+}
+.rail4,
+.priceBox4 {
+  border-radius: 15px;
+  background: var(--forest);
+  color: white;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 8px 0 16px;
+  padding: 22px 0;
+}
+.rail4 > div,
+.priceBox4 > div {
+  padding: 0 22px;
+  border-right: 1px solid #ffffff36;
+  display: grid;
+  gap: 5px;
+}
+.rail4 > div:last-child,
+.priceBox4 > div:nth-child(2) {
+  border: none;
+}
+#exitPlan .rail4 small {
+  color: #c3d6cf;
+  margin: 0;
+}
+.rail4 b,
+.priceBox4 b {
+  font-size: clamp(17px, 1.7vw, 24px);
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.rail4 span,
+.priceBox4 span {
+  font-size: 12px;
+  color: var(--leaf);
+  font-weight: 550;
+}
+.cols4,
+.grid4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+}
+.cols4 > div {
+  min-width: 0;
+}
+.grid4 {
+  gap: 0 10px;
+}
+#termsForm label,
+#engineSelect {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+  margin: 6px 0;
+}
+#exitPlan select,
+#exitPlan input,
+#engineSelect select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #cbd5ca;
+  border-radius: 9px;
+  background: #fffefa;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.3;
+  padding: 9px 8px;
+  margin-top: 4px;
+  min-height: 40px;
+}
+#exitPlan input:invalid {
+  border-color: var(--amber);
+}
+#exitPlan select:focus,
+#engineSelect select:focus {
+  outline: 2px solid #8eb558;
+}
+#engineSelect select {
+  font-size: 13px;
+}
+.review4 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 142px;
+  align-items: center;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  gap: 8px;
+  font-size: 14px;
+}
+.ref4 {
+  background: none;
+  border: none;
+  padding: 4px 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #347158;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.priceBox4 {
+  grid-template-columns: 1fr 1fr;
+  background: #edf4e4;
+  color: var(--ink);
+  padding: 19px 0;
+  margin-top: 18px;
+}
+.priceBox4 span {
+  color: #466555;
+}
+.priceBox4 > div {
+  border-color: #bed5bc;
+}
+#exitPlan #range4 {
+  margin: 12px 20px 0;
+  grid-column: 1/-1;
+  color: #324f3f;
+}
+#blocks4,
+#other4 {
+  font-size: 13px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#other4 > span {
+  background: #f3f3ea;
+  padding: 5px 12px;
+  border-radius: 8px;
+}
+#blocks4 {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  color: #5e594a;
+  white-space: pre-wrap;
+}
+#termEvidence {
+  font-size: 13px;
+  margin: 12px 0;
+}
+#termEvidence b {
+  display: inline-block;
+  min-width: 115px;
+}
+#termEvidence small {
+  display: block;
+}
+#termEvidence .ref4 {
+  margin: 3px;
+  background: #eff4ea;
+  border-radius: 8px;
+  text-decoration: none;
+}
+@media (max-width: 880px) {
+  .cols4 {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .rail4 > div {
+    padding: 0 13px;
+  }
+  #exitPlan {
+    padding: 19px;
+  }
+}
+@media (max-width: 650px) {
+  .rail4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 0;
+  }
+  .priceBox4 > div {
+    padding: 0 11px;
+  }
+  .review4 {
+    grid-template-columns: minmax(0, 1fr) 124px;
+    font-size: 13px;
+  }
+  #exitPlan .grid4 {
+    grid-template-columns: 1fr;
+  }
+  #termEvidence b {
+    display: block;
+  }
+}
+@media print {
+  #exitPlan {
+    break-inside: auto;
+  }
+  .rail4,
+  .priceBox4 {
+    color: #000;
+    background: white;
+  }
+  .rail4 span {
+    color: #164235;
+  }
+}
+.learn4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  margin: 10px 0;
+}
+#secondPanel {
+  font-size: 13px;
+  margin: 14px 0;
+}
+.secondHit {
+  width: 100%;
+  text-align: left;
+  display: block;
+  color: var(--ink);
+  background: #edf4e4;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 6px 0;
+  border: none;
+}
+.secondHit:hover {
+  background: #e1ecd3;
+}

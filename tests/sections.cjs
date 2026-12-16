@@ -9,7 +9,13 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const docs = path.join(__dirname, "..", "docs");
-const modules = ["/inspect.js", "/sections.js", "/vendor/pdf.min.mjs", "/vendor/pdf.worker.min.mjs"];
+const modules = [
+  "/ranker.js",
+  "/inspect.js",
+  "/sections.js",
+  "/vendor/pdf.min.mjs",
+  "/vendor/pdf.worker.min.mjs",
+];
 modules.push("/vendor/ocr/jbig2_nowasm_fallback.js", "/vendor/ocr/openjpeg_nowasm_fallback.js");
 const ocr = process.argv.includes("--ocr");
 const recover = process.argv.includes("--recover");
@@ -56,7 +62,7 @@ function rasterFixture(mode) {
     "        image = pg.get_pixmap(matrix=pdf.Matrix(2.5,2.5), alpha=False)",
     "        page = dst.new_page(width=rect.width, height=rect.height)",
     "        page.insert_image(rect, pixmap=image)",
-    "for _ in range(41 if mode == 'over' else 1): dst.new_page()",
+    "for _ in range(161 if mode == 'over' else 1): dst.new_page()",
     "sys.stdout.buffer.write(dst.tobytes(deflate=True))",
   ].join("\n");
   const buffer = require("node:child_process").execFileSync(
@@ -77,7 +83,7 @@ async function checkScan(tab) {
       await pdf.recover();
       throw Error("Accepted too many sparse pages");
     } catch (e) {
-      if (!(e instanceof RangeError) || !e.message.includes("40")) throw e;
+      if (!(e instanceof RangeError) || !e.message.includes("160")) throw e;
     }
     await pdf.destroy();
   });

@@ -1,0 +1,39 @@
+{
+  "base": {
+    "model": "base",
+    "correct_ids": 203,
+    "total_ids": 300,
+    "exact_sets": 17,
+    "total_sets": 60,
+    "wrong_nonzero": 30,
+    "misses": 67,
+    "invalid": 0
+  },
+  "tuned": {
+    "model": "tuned",
+    "correct_ids": 229,
+    "total_ids": 300,
+    "exact_sets": 13,
+    "total_sets": 60,
+    "wrong_nonzero": 37,
+    "misses": 34,
+    "invalid": 0
+  },
+  "expert": {
+    "model": "expert",
+    "correct_ids": 263,
+    "total_ids": 300,
+    "exact_sets": 35,
+    "total_sets": 60,
+    "wrong_nonzero": 37,
+    "misses": 0,
+    "invalid": 0
+  },
+  "validation": {
+    "adapter": "fast",
+    "loss": {
+      "fast": 0.131,
+      "slow": 0.146
+    }
+  }
+}

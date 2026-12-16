@@ -1,0 +1,397 @@
+{
+  "K": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2021/04/Costa-Coffee-Lease-11.01.2021.pdf",
+    "sha256": "bd1663421e71463b3a498c771767fab9c519814b13c6ce4f22b2731268beaa1a",
+    "pages_total": 42,
+    "leases": [
+      {
+        "pages": [
+          1,
+          42
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "payment_gbp": null,
+        "explicit_dates": [
+          "2024-01-11"
+        ],
+        "conditions": [
+          "rent"
+        ],
+        "evidence": {
+          "holder": [
+            33
+          ],
+          "notice_months": [
+            33
+          ],
+          "break_dates": [
+            33
+          ],
+          "conditions": [
+            33,
+            34
+          ],
+          "payment": [
+            33,
+            34
+          ]
+        }
+      }
+    ]
+  },
+  "L": {
+    "source": "https://s3-eu-west-1.amazonaws.com/agents-society-assets-files/82d728e8795e5744081576c314ba161c-SKM_C30821050515371.pdf",
+    "sha256": "3a8d4c65d94f9796a097c1df951f681eab9b74939844aabb6ae148e1e9808e53",
+    "pages_total": 19,
+    "leases": [
+      {
+        "pages": [
+          1,
+          19
+        ],
+        "holder": "landlord",
+        "notice_months": 3,
+        "landlord_notice_months": 3,
+        "payment_gbp": null,
+        "explicit_dates": null,
+        "conditions": [],
+        "evidence": {
+          "holder": [
+            15
+          ],
+          "notice_months": [
+            3
+          ],
+          "conditions": [
+            15
+          ],
+          "payment": [
+            15
+          ]
+        }
+      }
+    ]
+  },
+  "M": {
+    "source": "https://docs.planning.org.uk/20240731/129/DCAPR_168830/i3qcwgokmskcmvp4.pdf",
+    "sha256": "a1346fb20560e72a364b2d342c59b4641e93f95272488c6fa47ce0190c07ae6f",
+    "pages_total": 85,
+    "leases": [
+      {
+        "pages": [
+          21,
+          74
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "payment_gbp": null,
+        "explicit_dates": [
+          "2018-06-10"
+        ],
+        "conditions": [],
+        "evidence": {
+          "holder": [
+            60
+          ],
+          "notice_months": [
+            60
+          ],
+          "break_dates": [
+            60
+          ],
+          "conditions": [
+            60
+          ],
+          "payment": [
+            60
+          ]
+        }
+      }
+    ]
+  },
+  "N": {
+    "source": "https://planningregister.cherwell.gov.uk/Document/Download?fileName=Signed+Tenant+Lease.pdf&imageId=7&isPlan=False&module=PLA&planId=2409087&recordNumber=165295",
+    "sha256": "e68594b42f1a0c4fe00a6dcfb72b9959d67a4a5f5780231074438d722317df88",
+    "pages_total": 52,
+    "leases": [
+      {
+        "pages": [
+          1,
+          52
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "payment_gbp": null,
+        "explicit_dates": [
+          "2030-10-01"
+        ],
+        "conditions": [
+          "rent",
+          "vacant",
+          "compliance"
+        ],
+        "evidence": {
+          "holder": [
+            28
+          ],
+          "notice_months": [
+            28
+          ],
+          "break_dates": [
+            6
+          ],
+          "conditions": [
+            28,
+            29
+          ],
+          "payment": [
+            28,
+            29
+          ]
+        }
+      }
+    ]
+  },
+  "O": {
+    "source": "https://docs.planning.org.uk/20220501/125/RAYBYSBIKZN00/c650q5ieh9bffrp4.pdf",
+    "sha256": "84b523f31b2775626849d4e427d98bde71896da1ee91c7ac7d2489049cad54f6",
+    "pages_total": 8,
+    "leases": [
+      {
+        "pages": [
+          1,
+          8
+        ],
+        "holder": "both",
+        "notice_months": 3,
+        "landlord_notice_months": 3,
+        "payment_gbp": null,
+        "explicit_dates": null,
+        "conditions": [
+          "rent",
+          "vacant"
+        ],
+        "evidence": {
+          "holder": [
+            7
+          ],
+          "notice_months": [
+            7
+          ],
+          "conditions": [
+            7
+          ],
+          "payment": [
+            7
+          ]
+        }
+      }
+    ]
+  },
+  "P": {
+    "source": "https://s206.q4cdn.com/652410165/files/doc_downloads/Announcements/2018/Summit-Therapeutics-20F-2018-FINAL-DOCUMENT-FILED-for-website-with-links-and-exhibits.pdf",
+    "sha256": "8ce824b8f084032aa1b32792c2939fb1a1fc6fbcef8a03c2854e6f965e94af72",
+    "pages_total": 506,
+    "leases": [
+      {
+        "pages": [
+          427,
+          474
+        ],
+        "holder": "both",
+        "notice_months": 6,
+        "landlord_notice_months": 9,
+        "payment_gbp": null,
+        "explicit_dates": [
+          "2019-12-22"
+        ],
+        "conditions": [
+          "rent",
+          "vacant",
+          "subleases"
+        ],
+        "evidence": {
+          "holder": [
+            464,
+            466
+          ],
+          "notice_months": [
+            464,
+            465
+          ],
+          "landlord_notice_months": [
+            466,
+            467
+          ],
+          "break_dates": [
+            464,
+            466
+          ],
+          "conditions": [
+            464
+          ],
+          "payment": [
+            464,
+            465,
+            466
+          ]
+        }
+      }
+    ]
+  },
+  "Q": {
+    "source": "https://www.hrhretail.com/wp-content/uploads/2023/04/MdDonalds-Reversionary-Lease-16.02.2023.pdf",
+    "sha256": "9e376bdfef60531c03cba4eb3b97ab4c0cf5bc17109f62ee653212a8806d1183",
+    "pages_total": 57,
+    "leases": [
+      {
+        "pages": [
+          1,
+          57
+        ],
+        "holder": null,
+        "notice_months": null,
+        "landlord_notice_months": null,
+        "payment_gbp": null,
+        "explicit_dates": null,
+        "conditions": [],
+        "evidence": {}
+      }
+    ]
+  },
+  "R": {
+    "source": "https://democracy.newark-sherwooddc.gov.uk/documents/s21498/Appendix%20C%20-%20Supporting%20Documentation.pdf",
+    "sha256": "18dc7f76b2ba2c4b87ce6751e961ce79b31d545248e2fa7c1f16f0859c8d7066",
+    "pages_total": 60,
+    "leases": [
+      {
+        "pages": [
+          7,
+          41
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "payment_gbp": null,
+        "explicit_dates": [],
+        "conditions": [
+          "rent",
+          "vacant",
+          "compliance",
+          "other"
+        ],
+        "evidence": {
+          "holder": [
+            38
+          ],
+          "notice_months": [
+            38
+          ],
+          "break_dates": [
+            7,
+            11
+          ],
+          "conditions": [
+            38
+          ],
+          "payment": [
+            38
+          ]
+        }
+      }
+    ]
+  },
+  "S": {
+    "source": "https://docs.planning.org.uk/20220501/125/RAYBYSBIKZN00/kykk8exyopdabbbd.pdf",
+    "sha256": "7ab9a3d319d59a439182ebdec038bdc0a4da3dad0e22fab15b94885e0d78c3f3",
+    "pages_total": 32,
+    "leases": [
+      {
+        "pages": [
+          1,
+          32
+        ],
+        "holder": "both",
+        "notice_months": 3,
+        "landlord_notice_months": 3,
+        "payment_gbp": null,
+        "explicit_dates": [
+          "2021-12-31"
+        ],
+        "conditions": [
+          "rent",
+          "vacant",
+          "subleases"
+        ],
+        "evidence": {
+          "holder": [
+            30
+          ],
+          "notice_months": [
+            30
+          ],
+          "break_dates": [
+            3
+          ],
+          "conditions": [
+            30
+          ],
+          "payment": [
+            30,
+            31
+          ]
+        }
+      }
+    ]
+  },
+  "T": {
+    "source": "https://docs.planning.org.uk/20241030/28/SLVB9GTYFHI00/8e01w8qx622r3zm0.pdf",
+    "sha256": "34258d04001e0ff4fe056226ec856a1308ea3f23eef27746b60250697f9921ee",
+    "pages_total": 116,
+    "leases": [
+      {
+        "pages": [
+          72,
+          116
+        ],
+        "holder": "tenant",
+        "notice_months": 6,
+        "landlord_notice_months": null,
+        "payment_gbp": null,
+        "explicit_dates": [
+          "2021-10-14",
+          "2022-10-14",
+          "2023-10-14"
+        ],
+        "conditions": [
+          "rent",
+          "vacant",
+          "compliance"
+        ],
+        "evidence": {
+          "holder": [
+            98
+          ],
+          "notice_months": [
+            98
+          ],
+          "break_dates": [
+            75
+          ],
+          "conditions": [
+            98,
+            99
+          ],
+          "payment": [
+            98,
+            99
+          ]
+        }
+      }
+    ]
+  }
+}

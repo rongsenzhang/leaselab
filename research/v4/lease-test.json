@@ -1,0 +1,96 @@
+{
+  "ranker_sha256": "461681cd9cbda9966d698ca8c961ac3960219f5c48fcbca71ab05a651c326cc2",
+  "engine": "151.0.7922.34",
+  "baseline": {
+    "cases": {
+      "A": {
+        "retained": 21,
+        "tenant": 1
+      },
+      "B": {
+        "retained": 15,
+        "tenant": 1
+      },
+      "C": {
+        "retained": 32,
+        "tenant": 1
+      },
+      "D": {
+        "retained": 15,
+        "tenant": 1
+      },
+      "E": {
+        "retained": 17,
+        "tenant": 1
+      },
+      "F": {
+        "retained": 28,
+        "tenant": 1
+      },
+      "H1": {
+        "retained": 23,
+        "tenant": 1,
+        "landlord": 3
+      },
+      "H2": {
+        "retained": 23,
+        "tenant": 1,
+        "landlord": 3
+      },
+      "J": {
+        "retained": 21,
+        "tenant": 1
+      }
+    },
+    "hit1": 9,
+    "hit3": 9,
+    "total": 9,
+    "mrr": 1
+  },
+  "combined": {
+    "cases": {
+      "A": {
+        "retained": 21,
+        "tenant": 1
+      },
+      "B": {
+        "retained": 17,
+        "tenant": 1
+      },
+      "C": {
+        "retained": 32,
+        "tenant": 1
+      },
+      "D": {
+        "retained": 15,
+        "tenant": 1
+      },
+      "E": {
+        "retained": 18,
+        "tenant": 2
+      },
+      "F": {
+        "retained": 28,
+        "tenant": 1
+      },
+      "H1": {
+        "retained": 23,
+        "tenant": 1,
+        "landlord": 3
+      },
+      "H2": {
+        "retained": 23,
+        "tenant": 1,
+        "landlord": 3
+      },
+      "J": {
+        "retained": 21,
+        "tenant": 1
+      }
+    },
+    "hit1": 8,
+    "hit3": 9,
+    "total": 9,
+    "mrr": 0.944444
+  }
+}

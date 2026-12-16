@@ -236,6 +236,65 @@ absent(
   "right",
   "notice",
 );
+// A condition attached to the tenant's date must not leak into the
+// landlord view, even where the notice periods and dates differ.
+const twoGrants = extract([
+  "The tenant may terminate the term by giving six months' notice. The tenant must give vacant possession.",
+  "The landlord may terminate this lease on 31 May 2032 by serving nine months' notice.",
+]);
+assert.deepEqual(termsByParty(twoGrants, "tenant"), { right: "tenant", notice: 6 });
+assert.deepEqual(termsByParty(twoGrants, "landlord"), { right: "landlord", notice: 9, timing: "2032-05-31" });
+assert.equal(twoGrants.items.find((x) => x.field === "conditions").role, "tenant");
+const twoDates = extract([
+  "Tenant’s break option. Break Date: the 8th day of May 2032. The tenant may terminate this lease on the Break Date.",
+  "Landlord’s break right. Break Date: the 4th day of July 2034. The landlord may terminate this lease on the Break Date.",
+]);
+assert.equal(termsByParty(twoDates, "tenant").timing, "2032-05-08");
+assert.equal(termsByParty(twoDates, "landlord").timing, "2034-07-04");
+const contradictory = extract([
+  "The tenant may terminate the term on 18 March 2029.",
+  "The tenant may terminate the term on 18 May 2030.",
+  "Break Date: 23 October 2032.",
+]);
+absent(contradictory, "timing");
+const electionByNotice =
+  "The tenant may give to the landlord at least seven months' written notice of its intention to terminate the term on 26 February 2031 (the Break Date)";
+absent(extract([electionByNotice + "."]), "right", "notice");
+absent(extract([electionByNotice + " after which the rent shall cease."]), "right", "notice");
+assert.deepEqual(
+  facts(
+    extract([
+      electionByNotice + " and the term shall cease.",
+      "Any disputed rent demanded at least four months earlier is excluded.",
+    ]),
+  ),
+  { right: "tenant", notice: 7, timing: "2031-02-26" },
+);
+assert.deepEqual(
+  facts(
+    extract([
+      "If the lessee wishes to end the tenancy on !.: unreadable ('the Break Date') and gives to the lessor four months prior notice of that wish then the term will cease.",
+    ]),
+  ),
+  { right: "tenant", notice: 4 },
+);
+const serviceDefined =
+  "Break Date means a date which is at least five calendar months after service of a Break Notice.";
+const byOwner = "The landlord may terminate the lease by serving a Break Notice on the tenant.";
+const leadTime = extract([serviceDefined, byOwner]);
+assert.deepEqual(facts(leadTime), { right: "landlord", notice: 5 });
+assert.equal(leadTime.items.find((x) => x.field === "notice").page, 1);
+absent(extract([serviceDefined]), "right", "notice");
+absent(extract([serviceDefined.replace("five", "five or seven"), byOwner]), "notice");
+absent(extract([serviceDefined, serviceDefined.replace("five", "eight"), byOwner]), "notice");
+absent(extract([serviceDefined, byOwner, "The tenant may end the term."]), "notice");
+absent(extract(["Tenant’s " + serviceDefined, byOwner]), "notice");
+const commonRight = extract([
+  "If restoration is impractical the tenant may terminate the lease by giving one month's notice.",
+  "Either the landlord or the tenant may end this lease by serving a Break Notice at any time on or after 1 May 2032 by giving six (6) months prior written notice to the other party.",
+]);
+assert.deepEqual(facts(commonRight), { right: "both", notice: 6 });
+assert.equal(commonRight.items.find((x) => x.field === "notice").page, 2);
 const noticeBefore = extract([
   "The Tenant may terminate the Lease by serving a Break Notice on the Landlord at least four months before the relevant Break Date.",
 ]);

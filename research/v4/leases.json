@@ -1,0 +1,115 @@
+{
+  "A": {
+    "source": "https://www.adaptimmune.com/investors-and-media/sec-filings/all-sec-filings/content/0001104659-18-017694/0001104659-18-017694.pdf",
+    "sha256": "5ae9caf8389c089055fdcc0227c3a2edd8f11aa5f888ca8d7d8cb90514859c52",
+    "targets": [
+      {
+        "range": [
+          123,
+          141
+        ],
+        "tenant_page": 133
+      }
+    ]
+  },
+  "B": {
+    "source": "https://www.immunocore.com/investors/financials-filings/sec-filings/content/0001140361-21-001312/0001140361-21-001312.pdf",
+    "sha256": "b5822cb2b5031e82c2a23c45c242fe7aa2dc08525b7cf041e24a5a21d58dceae",
+    "targets": [
+      {
+        "range": [
+          858,
+          888
+        ],
+        "tenant_page": 877
+      }
+    ]
+  },
+  "C": {
+    "source": "https://www.london.gov.uk/media/112063/download",
+    "sha256": "a6edf0daeded5a9a5b5053fd63756181efb32f5304cb2a9f8fe407aed5410e63",
+    "targets": [
+      {
+        "range": [
+          1,
+          35
+        ],
+        "tenant_page": 23
+      }
+    ]
+  },
+  "D": {
+    "source": "https://app.quotemedia.com/data/downloadFiling?webmasterId=101533&ref=115732338&type=PDF&symbol=ADCT&companyName=ADC+Therapeutics+SA&formType=20-F&dateFiled=2021-03-18",
+    "sha256": "ac93f75e6278ce0fe7288e9939e919284adf69525702d72729aa453bbc04a726",
+    "targets": [
+      {
+        "range": [
+          459,
+          491
+        ],
+        "tenant_page": 488
+      }
+    ]
+  },
+  "E": {
+    "source": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0000859737/998d256e-e166-4d04-8a28-cedc45e4c93b.pdf",
+    "sha256": "ccb676d4db387320748e294f9fd0941047cfb58d21d56e19ecab4375389ad366",
+    "targets": [
+      {
+        "range": [
+          120,
+          184
+        ],
+        "tenant_page": 164
+      }
+    ]
+  },
+  "F": {
+    "source": "https://s3-eu-west-1.amazonaws.com/agents-society-assets-files/9fcc4e59759211a515024796a5a0af1a-first-floor-48a-the-grove-completed-lease-signed-by-client.pdf",
+    "sha256": "67debf6776957ab4c6c2ff4b23318a9bbba0849426502b877f9ea5415f8a8b98",
+    "targets": [
+      {
+        "range": [
+          1,
+          24
+        ],
+        "tenant_page": 17
+      }
+    ]
+  },
+  "H": {
+    "source": "https://investors.endava.com/sec-filings/content/0001628280-18-008945/0001628280-18-008945.pdf",
+    "sha256": "2c8bf725e3b3a2da0b124c04fda19a8fa4b65e715fce990033ee6481dc03e6d9",
+    "targets": [
+      {
+        "range": [
+          598,
+          643
+        ],
+        "tenant_page": 621,
+        "landlord_page": 622
+      },
+      {
+        "range": [
+          644,
+          701
+        ],
+        "tenant_page": 671,
+        "landlord_page": 672
+      }
+    ]
+  },
+  "J": {
+    "source": "https://s206.q4cdn.com/652410165/files/doc_downloads/Announcements/2017/2017-Annual-Report-on-Form-on-20-F.pdf",
+    "sha256": "362c89b343534feac62206254a348d2d15289dd31bc88a6ac7569c58fc02208a",
+    "targets": [
+      {
+        "range": [
+          308,
+          347
+        ],
+        "tenant_page": 332
+      }
+    ]
+  }
+}

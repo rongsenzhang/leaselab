@@ -16,3 +16,5 @@ GeFY0QcMf96UJowP1vXGGT5Les1ImEKfZLTvu8lqB5BXjckXxW1F4DmuG4iV7tERR+UZ257cHqCjnt13
 ```
 
 The application separately fetches the [Qwen3 0.6B Q4_K_M GGUF](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/tree/50968a4468ef4233ed78cd7c3de230dd1d61a56b) on demand. The [base model](https://huggingface.co/Qwen/Qwen3-0.6B) uses Apache 2.0. The weights are excluded from Git. [inference.js](../../inference.js) checks the model size and SHA-256 before loading it. The single-threaded CPU path works without cross-origin isolation.
+
+The larger option is [Qwen3 1.7B Q4_K_M GGUF](https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/tree/d7f544eead698dbd1f15126ef60b45a1e1933222), based on [Qwen3 1.7B](https://huggingface.co/Qwen/Qwen3-1.7B). It uses a separate cache key and pinned digest. The file is 1,107,409,472 bytes.

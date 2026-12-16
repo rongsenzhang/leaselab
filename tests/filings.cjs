@@ -115,13 +115,18 @@ async function main() {
         await shot(expected.id + index);
         await click("#applyResult");
         await page.waitForSelector("#summary");
-        const summary = await text("#summary");
-        if (expected.saving) assert(summary.includes(expected.saving), summary);
-        else {
-          assert.match(await text("#gate"), /hold/i);
-          assert(summary.includes("255,000"), summary);
+        assert.match(await text("#gate"), /hold/i);
+        if (expected.amount) {
+          await page.fill("#asOf", "2021-01-01");
+          await page.selectOption("#delivery", "planned");
+          for (const c of await page.locator("#conditionList select").all()) await c.selectOption("yes");
+          assert.match(await text("#cutoff"), /2021-05-17/);
+          assert.match(await text("#gate"), /hypothetical/i);
+        } else {
+          assert.equal(await page.inputValue("#feeBasis"), "unknown");
+          if (expected.id === "E") assert.equal(await page.locator("#pickDate option").count(), 3);
         }
-        console.log("Three sites", expected.saving || "Hold with £255,000 ceiling");
+        console.log("Three sites", await text("#days4"), await text("#headroom4"), await text("#gate"));
         await click('nav a[href="#lease"]');
       }
       await click("#closeDoc");

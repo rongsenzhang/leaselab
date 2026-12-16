@@ -1,10 +1,14 @@
 """Optional same-machine MLX bridge. No uploaded file is written by this app."""
 
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 import json, mimetypes, secrets, sys, threading, webbrowser
 from engine.reader import analyse
+from engine import expert
+from concurrent.futures import ThreadPoolExecutor
+
+INFERENCE = ThreadPoolExecutor(max_workers=1)
 
 ROOT = Path(__file__).resolve().parent / "docs"
 TOKEN = secrets.token_urlsafe()
@@ -32,7 +36,7 @@ class Local(BaseHTTPRequestHandler):
             return self.send(403, {})
         path = urlsplit(self.path).path
         if path == "/engine.json":
-            return self.send(200, {"token": TOKEN})
+            return self.send(200, {"token": TOKEN, "models": expert.options()})
         asset = (ROOT / (path.strip("/") or "index.html")).resolve()
         if ROOT not in asset.parents or not asset.is_file():
             return self.send(404, {})
@@ -51,21 +55,41 @@ class Local(BaseHTTPRequestHandler):
         if (
             not self.valid_host()
             or self.headers.get("Origin") != "http://" + self.headers["Host"]
-            or url.path != "/analyse"
+            or url.path not in ("/analyse", "/select", "/discover")
             or self.headers.get("X-LeaseLab") != TOKEN
-            or self.headers.get("Content-Type") != "application/pdf"
+            or self.headers.get("Content-Type")
+            != (
+                "application/json"
+                if url.path in ("/select", "/discover")
+                else "application/pdf"
+            )
         ):
             return self.send(403, {})
         try:
             size = int(self.headers.get("Content-Length", "0"))
             if not 1 <= size <= MAX:
                 return self.send(413, {"error": "Choose a PDF up to 64 MiB."})
+            if url.path in ("/select", "/discover"):
+                if size > 140000:
+                    return self.send(413, {})
+                request = json.loads(self.rfile.read(size))
+                if url.path == "/discover":
+                    return self.send(
+                        200,
+                        INFERENCE.submit(
+                            expert.second_read, request["chunks"]
+                        ).result(),
+                    )
+                reply = INFERENCE.submit(
+                    expert.run, request["rows"], request["role"], request["kind"]
+                ).result()
+                return self.send(200, reply)
             args = parse_qs(url.query)
             start, end = [int(args[k][0]) for k in ("start", "end")]
             body = self.rfile.read(size)
             if len(body) != size or b"%PDF-" not in body[:1024]:
                 raise ValueError()
-            result = analyse(body, start, end)
+            result = INFERENCE.submit(analyse, body, start, end).result()
             result.pop("raw_response")
             self.send(200, result)
         except Exception:
@@ -75,7 +99,7 @@ class Local(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    with HTTPServer(("127.0.0.1", 0), Local) as http:
+    with ThreadingHTTPServer(("127.0.0.1", 0), Local) as http:
         url = f"http://127.0.0.1:{http.server_port}/"
         print(url, flush=True)
         if "--no-browser" not in sys.argv:

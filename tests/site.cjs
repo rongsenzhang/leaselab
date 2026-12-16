@@ -14,7 +14,7 @@ async function test(engine) {
       if (r.method() !== "GET" || !r.url().startsWith(new URL(url).origin))
         errors.push(r.method() + " " + r.url());
     });
-    await page.goto(url);
+    await page.goto(url + "#brief");
     const click = (id) => page.locator(id).first().click();
     const onLease = () => click('nav a[href="#lease"]');
     const summary = () => page.innerText("#summary");
@@ -57,12 +57,18 @@ async function test(engine) {
     });
     await click("#linkDoc");
     assert.equal(await page.inputValue("[name=fee]"), "");
-    await click("#copyFee");
-    assert.equal(await page.inputValue("[name=fee]"), "82500");
-    await page.check("[name=sim]");
-    await page.fill("[name=note]", "Training fixture only");
-    await click("[type=submit]");
-    assert.match(await summary(), /172,500/);
+    assert.equal(await page.isVisible("#simpleFields"), false);
+    await click("#cancel");
+    await click("#applyResult");
+    await page.waitForSelector("#exitPlan");
+    assert.match(await page.innerText("#gate"), /hold/i);
+    await page.fill("#asOf", "2027-01-01");
+    await page.selectOption("#delivery", "planned");
+    for (const c of await page.locator("#conditionList select").all()) await c.selectOption("yes");
+    assert.match(await summary(), /57,906.02/);
+    assert.match(await page.innerText("#headroom4"), /24,593.98/);
+    await page.selectOption("#check-vacant", "no");
+    assert.match(await page.innerText("#gate"), /hold/i);
     await onLease();
     await click("#fineTune summary");
     await page.fill("#end", "1");

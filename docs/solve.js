@@ -1,3 +1,4 @@
+import { timeline, datedEconomics } from "./schedule.js";
 // Browser counterpart of planning/pareto.py, restricted to form-safe inputs.
 // Annual non-electric GBP, annual kWh, relocation GBP and extra-quote flag.
 const OPTIONS = [
@@ -47,7 +48,7 @@ function capacities(rows) {
 }
 
 /** Evaluate one synchronous snapshot. This does not authorise an exit. */
-export function evaluate(options = {}) {
+export function evaluate(options = {}, plan = null) {
   if (
     !options ||
     typeof options !== "object" ||
@@ -72,7 +73,9 @@ export function evaluate(options = {}) {
   integer(peak_c, "peak_c", 0, 999);
   integer(horizon_years, "horizon_years", 1, 5);
   if (typeof lease_ok !== "boolean") throw new TypeError("lease_ok must be a boolean");
-  const fee = feeInPence(break_payment_gbp);
+  const clock = plan ? timeline(plan, horizon_years) : null;
+  const fee = feeInPence(clock ? clock.price : break_payment_gbp);
+  const ready = clock ? clock.gatesPassed : lease_ok;
   const peak_all = peak_a + peak_b + peak_c;
   const rows = OPTIONS.map(
     ([capacity_a, annual_non_electric_gbp, annual_electricity_kwh, one_off_gbp, extra]) => {
@@ -82,14 +85,27 @@ export function evaluate(options = {}) {
       const margins = { A: limit_a - peak_a, B: 180 - peak_b, C: 90 - peak_c };
       const breaches = Object.keys(margins).filter((site) => margins[site] < 0);
       const reasons = [];
-      if (moving && !lease_ok) reasons.push("Lease evidence needs review");
+      if (moving && !ready) reasons.push("Lease evidence needs review");
       if (moving && fee === null) reasons.push("Break payment unknown");
       const hold = reasons.length > 0;
       if (breaches.length) reasons.push("Above planning limit at " + breaches.join(", "));
       const annual = annual_non_electric_gbp * 100 + annual_electricity_kwh * 25;
-      const cost_pence =
-        moving && fee === null ? null : annual * horizon_years + one_off_gbp * 100 + (moving ? fee : 0);
+      const stay = OPTIONS[0][1] * 100 + OPTIONS[0][2] * 25;
+      const impact =
+        clock && moving ? datedEconomics(clock, horizon_years, stay, annual, one_off_gbp * 100) : null;
+      const cost_pence = impact
+        ? impact.cost
+        : moving && fee === null
+          ? null
+          : annual * horizon_years + one_off_gbp * 100 + (moving ? fee : 0);
       return {
+        ...(impact
+          ? {
+              ceiling_gbp: impact.ceiling_gbp,
+              saving_range: impact.saving_range,
+              post_exit_days: impact.post_exit_days,
+            }
+          : {}),
         capacity_a,
         annual_non_electric_gbp,
         annual_electricity_kwh,
@@ -126,7 +142,15 @@ export function evaluate(options = {}) {
       : "Dominated by " + row.dominated_by.join(", ");
   }
   return {
-    inputs: { peak_a, peak_b, peak_c, lease_ok, break_payment_gbp, horizon_years },
+    ...(clock ? { timeline: clock, assumptions: plan } : {}),
+    inputs: {
+      peak_a,
+      peak_b,
+      peak_c,
+      lease_ok: ready,
+      break_payment_gbp: clock ? clock.price : break_payment_gbp,
+      horizon_years,
+    },
     min_desks_a: Math.ceil((100 * peak_a) / 90),
     rows,
     frontier: capacities(rows.filter((row) => row.pareto)),

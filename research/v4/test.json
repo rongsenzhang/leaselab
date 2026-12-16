@@ -1,0 +1,88 @@
+{
+  "sha256": "461681cd9cbda9966d698ca8c961ac3960219f5c48fcbca71ab05a651c326cc2",
+  "official_test": {
+    "contracts": 102,
+    "positive_contracts": 29,
+    "anchors": 2176,
+    "positive_anchors": 55,
+    "other_anchors": 2121,
+    "labelled_spans": 41,
+    "spans_with_anchor": 37,
+    "contracts_with_retrievable_answer": 29
+  },
+  "js_python_max_error": 1.1e-15,
+  "baseline": {
+    "hit1": 9,
+    "hit3": 21,
+    "mrr": 0.547167,
+    "ap": 0.182125,
+    "threshold": 11.0,
+    "precision": 0.232759,
+    "recall": 0.490909,
+    "f1": 0.315789,
+    "flagged": 116,
+    "true_positive": 27,
+    "negative_contracts_flagged": 24,
+    "negative_contracts_total": 73
+  },
+  "model": {
+    "hit1": 19,
+    "hit3": 28,
+    "mrr": 0.801724,
+    "ap": 0.343483,
+    "threshold": 0.33050432,
+    "precision": 0.298701,
+    "recall": 0.418182,
+    "f1": 0.348485,
+    "flagged": 77,
+    "true_positive": 23,
+    "negative_contracts_flagged": 8,
+    "negative_contracts_total": 73
+  },
+  "combined": {
+    "hit1": 19,
+    "hit3": 26,
+    "mrr": 0.79023,
+    "ap": 0.366978,
+    "threshold": 12.9830259,
+    "precision": 0.395833,
+    "recall": 0.345455,
+    "f1": 0.368932,
+    "flagged": 48,
+    "true_positive": 19,
+    "negative_contracts_flagged": 5,
+    "negative_contracts_total": 73
+  },
+  "paired_differences": {
+    "hit1_rate": {
+      "mean": 0.344828,
+      "percentile_95": [
+        0.172414,
+        0.517241
+      ],
+      "wins": 10,
+      "losses": 0,
+      "ties": 19
+    },
+    "hit3_rate": {
+      "mean": 0.172414,
+      "percentile_95": [
+        0.034483,
+        0.310345
+      ],
+      "wins": 5,
+      "losses": 0,
+      "ties": 24
+    },
+    "mrr": {
+      "mean": 0.243062,
+      "percentile_95": [
+        0.131896,
+        0.363999
+      ],
+      "wins": 16,
+      "losses": 1,
+      "ties": 12
+    }
+  }
+}

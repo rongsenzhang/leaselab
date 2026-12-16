@@ -222,3 +222,106 @@ test("The first formal opening belongs with its cover and registry particulars",
     [[1, 4]],
   );
 });
+
+test("First dated recital after register entries stays with the cover until the next report appendix", () => {
+  const recital = "LEASE dated BETWEEN: (1) East as Landlord (2) West as Tenant";
+  const bundle = [
+    "Planning Report Appendix B Lease Document",
+    cover,
+    registry,
+    "LR5. Statements",
+    "LR11. Easements",
+    recital,
+    terms,
+    signatures,
+    "Planning Report Appendix C Rating Records",
+    "Rateable value of premises",
+  ];
+  check(bundle, [[2, 8]]);
+  check(
+    [cover, registry, recital, terms, recital, terms],
+    [
+      [1, 4],
+      [5, 6],
+    ],
+  );
+  check(
+    [cover, registry, signatures, recital, terms],
+    [
+      [1, 3],
+      [4, 5],
+    ],
+  );
+  check(
+    [cover, registry, terms, recital, terms],
+    [
+      [1, 3],
+      [4, 5],
+    ],
+  );
+  check(
+    [cover, registry, "Exhibit 9.1 " + recital, terms],
+    [
+      [1, 2],
+      [3, 4],
+    ],
+  );
+});
+
+test("A surety covenant headed new lease on disclaimer stays with the current instrument", () => {
+  check(
+    [
+      ...core.slice(0, 4),
+      "7.2 New Lease on Disclaimer etc 7.2.1 The Landlord may require the Surety to enter a new lease.",
+      "7.3 The Tenant's covenants",
+      signatures,
+      "Lease plan",
+    ],
+    [[1, 8]],
+  );
+  check(
+    [...core, "New lease of the shop", terms],
+    [
+      [1, 5],
+      [6, 7],
+    ],
+  );
+});
+
+test("An OCR cover and execution page delimit a lease in a bundle of correspondence", () => {
+  const file = [
+    "Board meeting minutes",
+    "",
+    "Page 8 Datcn Lease : relating to shop premises between landlord and tenant",
+    registry,
+    terms,
+    signatures,
+    "Page 42",
+    "District Council Telephone 1234 Dear Sir This concerns the property.",
+    "Yours faithfully",
+  ];
+  const out = check(file, [[3, 6]]);
+  assert.equal(out[0].confidence, "review");
+  assert.match(out[0].reason, /correspondence/);
+  check([...core, "", "Annex 3 Form of notice. Dear Tenant. Write to this office."], [[1, 7]]);
+  check([...core, "", "Floor plans and amenities"], [[1, 7]]);
+});
+
+test("A described exhibit divider precedes the actual lease cover and attached plans", () => {
+  const pages = [
+    "Exhibit 2 Franchise agreement",
+    "Trading obligations and commercial terms",
+    signatures,
+    "Exhibit 3 Lease dated 1 March 2018. Refer to the supporting statement.",
+    "08 // 1 Dated March 2018 NORTH and SOUTH LEASE relating to the storage unit",
+    "Table of contents",
+    "This deed is dated March 2018 between the Landlord and Tenant.",
+    terms,
+    signatures,
+    "",
+    "Annex Photographic schedule of condition",
+    "Warehouse plans",
+    "",
+  ];
+  check(pages, [[5, pages.length]]);
+});

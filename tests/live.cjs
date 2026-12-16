@@ -29,6 +29,7 @@ async function test(engine) {
     await page.waitForSelector("#tryPair");
     await page.evaluate(() => document.fonts.ready);
     await shot("start");
+    if (process.env.MEDIUM) await page.selectOption("#engine", "medium");
     await click("#tryPair");
     await page.waitForSelector('#segments [data-scope="3-4"]');
     assert.equal(await page.locator("#segments button").count(), 2);
@@ -63,7 +64,16 @@ async function test(engine) {
       return n > 900;
     });
     await click("#applyResult");
-    assert.match(await txt("#summary"), /172,500/);
+    await page.waitForSelector("#exitPlan");
+    assert.match(await txt("#gate"), /hold/i);
+    await page.fill("#asOf", "2027-01-01");
+    await page.selectOption("#delivery", "planned");
+    for (const c of await page.locator("#conditionList select").all()) await c.selectOption("yes");
+    assert.match(await txt("#gate"), /hypothetical/i);
+    assert.match(await txt("#summary"), /57,906.02/);
+    await page.fill("#effective", "2027-07-01");
+    assert.match(await txt("#blocks4"), /late/);
+    assert.match(await txt("#gate"), /hold/i);
     await click('nav a[href="#lease"]');
     await click('[data-scope="3-4"]');
     assert.match(await txt("#values"), /285,000/);
@@ -73,7 +83,11 @@ async function test(engine) {
     assert.equal(await page.isChecked("[name=sim]"), false);
     await click("#cancel");
     await click("#applyResult");
-    assert.match(await txt("#summary"), /30,000/);
+    await page.waitForSelector("#exitPlan");
+    await page.fill("#asOf", "2027-01-01");
+    assert.equal(await page.inputValue("#check-rent"), "review");
+    assert.match(await txt("#feeBasis"), /285,000/);
+    assert.match(await txt("#headroom4"), /Loss at/);
     assert.match(await txt("#summary"), /Additional cost/);
     await click('nav a[href="#lease"]');
     await click("#fineTune summary");

@@ -175,8 +175,18 @@ export function renderResearch(root) {
     <div class="intro">
       <div class="eyebrow">02 &nbsp; / &nbsp; Model tests</div>
       <h1>Which errors matter?</h1>
-      <p>Four missing readings can hide a peak. Compare average error with the number of risky days that slip through. The ${link(repo + "/tree/main/research", "saved experiments")} run separately from the decision room.</p>
+      <p>Compare lease evidence retrieval and model selection before considering occupancy and energy. The ${link(repo + "/tree/main/research", "saved experiments")} run separately from the decision room.</p>
     </div>
+    <div class="panel model" style="margin:0 0 32px">
+      <div class="eyebrow">Lease reader &nbsp; / &nbsp; V4 experiments</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px 36px;margin-top:16px">
+      <div><h3>4 of 8 scopes</h3><p>The first whole-file trial missed two long scans and split two leases. Only two files reached a model. All eight scopes matched on retest. The next two unseen scans yielded one correct scope. Both missed conditions on that first pass.</p></div>
+      <div><h3>9 → 19 first hits</h3><p>In 29 CUAD contracts with target passages, adding the trained ranker improved first place. On nine older leases it fell from nine to eight. Rules remain the default.</p></div>
+      <div><h3>203 → 229 IDs</h3><p>4B LoRA chose more correct IDs out of 300 on synthetic data. Fully correct sets fell from 17 to 13 out of 60. The 35B model achieved 263 correct IDs and 35 complete sets. The adapter remains experimental.</p></div>
+      </div>
+      <div class="key">The first trial used whole PDFs and separate AI reference readings. The document sample was small and selected. ${link(repo + "/blob/main/V4_AUDIT.md", "Reader audit")} · ${file("v4/README.md", "CUAD training")}</div>
+    </div>
+    <h2>Workplace experiments</h2>
     <div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:0 16px">
       <div class="segments" role="group" aria-label="Experiment">
         ${Object.entries(experiments)

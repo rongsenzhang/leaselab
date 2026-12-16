@@ -70,7 +70,13 @@ In question, ask a short yes or no question about a specific obligation evidence
           )
           .replace("Tenant may end this lease", "Landlord may end this lease")
       : prompt;
-  return { prompt: scopedPrompt, role, grammar, ids: choices.map((x) => x.id) };
+  return {
+    rows: choices.map(({ id, field, quote }) => ({ id, field, quote })),
+    prompt: scopedPrompt,
+    role,
+    grammar,
+    ids: choices.map((x) => x.id),
+  };
 }
 
 export function reconcile(doc, section, selection, request, completion) {
@@ -118,7 +124,10 @@ export function reconcile(doc, section, selection, request, completion) {
     )
       r.values[k] = selected.value;
   }
-  if (r.values.right !== (request.role || "tenant")) {
+  if (
+    r.values.right !== (request.role || "tenant") &&
+    !(r.values.right === "both" && request.role === "tenant")
+  ) {
     delete r.values.payment;
     delete r.values.notice;
     delete r.values.timing;

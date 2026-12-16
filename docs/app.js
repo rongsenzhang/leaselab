@@ -1,8 +1,12 @@
-import { availability, WEIGHTS, importWeights, runQwen, release } from "./inference.js";
+import { reviewTerms, openExit, renderExit } from "./exit.js";
+import { availability, WEIGHTS, importWeights, runQwen, release, switchModel } from "./inference.js";
 import { readInstrument } from "./analysis.js";
 import { extractCandidates } from "./clauses.js";
 import { evaluate } from "./solve.js";
 import { campus } from "./campus.js";
+let exitPlan = null,
+  review = null,
+  hasExpert = false;
 const el = (id) => document.getElementById(id);
 const text = (id, value) => (el(id).textContent = value);
 const money = (x, d = 2) =>
@@ -45,7 +49,7 @@ let results,
   fictional = false;
 function navigate() {
   const dest = location.hash.slice(1),
-    page = ["research", "lease", "brief"].includes(dest) ? dest : "brief";
+    page = ["research", "lease", "brief"].includes(dest) ? dest : "lease";
   for (const view of document.querySelectorAll(".view")) view.hidden = view.id !== page;
   for (const link of document.querySelectorAll("nav a"))
     link.hash === "#" + page
@@ -71,15 +75,19 @@ const signed = (x) => (x > 0 ? "+" : "") + x;
 const tone = (x) => (x === null ? "" : x < 0 ? "negative" : x > 0 ? "positive" : "");
 function refresh() {
   const { a, b, c, years, seats, fee, sim, note } = state;
-  const live = sim && fee !== null;
-  results = evaluate({
-    peak_a: a,
-    peak_b: b,
-    peak_c: c,
-    break_payment_gbp: fee,
-    horizon_years: years,
-    lease_ok: sim,
-  });
+  let live = exitPlan ? false : sim && fee !== null;
+  results = evaluate(
+    {
+      peak_a: a,
+      peak_b: b,
+      peak_c: c,
+      break_payment_gbp: fee,
+      horizon_years: years,
+      lease_ok: sim,
+    },
+    exitPlan,
+  );
+  if (exitPlan) live = results.timeline.eligible;
   const { rows, frontier } = results;
   const row = rows.find((r) => r.capacity_a === seats);
   const peaks = { A: a, B: b, C: c },
@@ -90,7 +98,16 @@ function refresh() {
       ? "Should we keep<br><em>350 desks?</em>"
       : "Can we release<br><em>" + (350 - seats) + " desks?</em>";
   const limit = row.limit_a;
-  const costLimit = ceilingText(row, rows, years);
+  renderExit(results, row, years);
+  const costLimit = exitPlan
+    ? row.breaches.length || row.ceiling_gbp == null
+      ? ""
+      : row.ceiling_gbp < 0
+        ? "Moving costs exceed the operating benefit even with no fee."
+        : "Break-even fee · " + money(row.ceiling_gbp)
+    : source
+      ? ""
+      : ceilingText(row, rows, years);
   const over = row.breaches.length
     ? "Site " + row.breaches.join(" and ") + " above the 90% planning limit. "
     : "";
@@ -100,7 +117,11 @@ function refresh() {
       over +
       (row.status === "hold"
         ? "Moves are on hold. " +
-          (fee === null ? "The one-off fee is unknown." : "Review notice and exit conditions first.")
+          (exitPlan
+            ? results.timeline.blocks[0] + "."
+            : fee === null
+              ? "The one-off fee is unknown."
+              : "Review notice and exit conditions first.")
         : "Test a different layout or reduce peak demand.");
   else if (seats === 350)
     msg =
@@ -128,7 +149,13 @@ function refresh() {
       " year" +
       (years > 1 ? "s" : "") +
       ".";
+  if (source && !exitPlan && seats !== 350)
+    msg = over + "No exit scenario linked. Open Lease evidence and choose Plan the exit after analysis.";
   text("verdict", msg);
+  text(
+    "studyMode",
+    source ? (exitPlan ? "Dated scenario" : "No exit linked") : "Cost illustration · immediate move",
+  );
   document.querySelectorAll("[data-a]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.a === a));
   document
     .querySelectorAll("[data-y]")
@@ -143,7 +170,12 @@ function refresh() {
         ? (fictional ? "Fictional sample · pp. " : "Private PDF · pp. ") +
           range.join("–") +
           " · " +
-          (live ? "Hypothetical only. " + note : "No fee or legal clearance is imported automatically.")
+          (exitPlan
+            ? (live ? "Hypothetical only. " : "On hold. ") +
+              results.timeline.remaining +
+              " days after exit. " +
+              note
+            : "Open the exit review to test dates, terms and pricing.")
         : state.example === "adc"
           ? "ADC historical fee · £300,000 excl. VAT · Hypothetical exit only."
           : state.example === "manual" || fee !== 105188.5
@@ -159,9 +191,20 @@ function refresh() {
   el("chart").hidden = !plot;
   el("tableToggle").setAttribute("aria-pressed", !plot);
   el("plotToggle").setAttribute("aria-pressed", plot);
+  const showLimits = exitPlan && results.timeline.price === null;
+  const displayQuote = (r) =>
+    r.breaches.length || r.ceiling_gbp == null
+      ? "—"
+      : r.saving_range
+        ? r.saving_range.map((v) => money(v)).join(" to ")
+        : r.ceiling_gbp < 0
+          ? "Loss at £0"
+          : money(r.ceiling_gbp);
   const sorted = [...rows].sort((l, r) => l.capacity_a - r.capacity_a);
   el("list").innerHTML =
-    "<table><thead><tr><th>Desks at A</th><th>Saving vs stay</th><th>kWh / yr</th><th>Spare at A</th><th>Screen</th></tr></thead><tbody>" +
+    "<table><thead><tr><th>Desks at A</th><th>" +
+    (showLimits ? (results.timeline.low === null ? "Fee ceiling" : "Saving range") : "Saving vs stay") +
+    "</th><th>kWh / yr</th><th>Spare at A</th><th>Screen</th></tr></thead><tbody>" +
     sorted
       .map(
         (r) =>
@@ -177,7 +220,13 @@ function refresh() {
           '</button></td><td class="' +
           tone(r.saving_gbp) +
           '">' +
-          (r.capacity_a === 350 ? "Baseline" : r.saving_gbp === null ? "—" : money(r.saving_gbp)) +
+          (r.capacity_a === 350
+            ? "Baseline"
+            : showLimits
+              ? displayQuote(r)
+              : r.saving_gbp === null
+                ? "—"
+                : money(r.saving_gbp)) +
           "</td><td>" +
           num(r.annual_electricity_kwh) +
           '</td><td class="' +
@@ -193,14 +242,18 @@ function refresh() {
   if (plot) drawPlot(sorted, seats);
   text(
     "key",
-    "Select a layout to inspect it. Lower cost and electricity use are better, as is more spare capacity. Only feasible options can enter the frontier. Amounts for excluded options are illustrative.",
+    showLimits
+      ? "Values are conditional on all checks passing. A ceiling is the largest fee that would break even. A fee range never qualifies a move for the frontier."
+      : "Select a layout to inspect it. Lower cost and electricity use are better, as is more spare capacity. Only feasible options can enter the frontier. Amounts for excluded options are illustrative.",
   );
   const saving = row.saving_gbp;
   const sub =
     seats === 350
       ? "Cost of staying"
       : saving === null
-        ? "Unknown payment"
+        ? exitPlan && !results.timeline.inWindow
+          ? "No exit in horizon"
+          : "Unknown payment"
         : (saving < 0 ? "Additional cost" : "Net saving") + " versus staying";
   el("summary").innerHTML =
     '<div class="eyebrow">Site A &nbsp; / &nbsp; ' +
@@ -259,6 +312,15 @@ function refresh() {
     ". Modelled cost at A is " +
     money(row.cost_gbp) +
     '. Site B and C costs are held constant. Totals are undiscounted and exclude VAT and unspecified exit costs.</p><p>All layouts and workplace counts are synthetic. The worked case uses an illustrative fee from a separate public filing. No actual saving or legal entitlement is established.</p><p id="auditLine"></p>';
+  if (exitPlan) {
+    const terms = el("arithmetic").querySelectorAll("p");
+    terms[2].textContent =
+      "The existing office runs until the proposed exit. The comparison prorates the annual operating difference over " +
+      results.timeline.remaining +
+      " of " +
+      (results.timeline.span ?? "—") +
+      " calendar days, then deducts the moving cost and the fee once. Hold rows are conditional only. Electricity and headroom in the table describe the post-move layout. B and C retain their costs and individual capacity limits. Excludes VAT and unpriced conditions.";
+  }
   if (row.capacity_a !== 350 && costLimit) {
     el("summary").append(node("p", costLimit, "ceiling"));
   }
@@ -386,10 +448,11 @@ function edit() {
     go("lease");
     return;
   }
+  el("simpleFields").hidden = !!source;
   const f = el("editForm").elements;
   for (const k of ["a", "b", "c", "note", "fee"]) f[k].value = state[k] ?? "";
   f.sim.checked = state.sim;
-  f.note.required = state.sim;
+  f.note.required = !source && state.sim;
   f.sim.onchange = () => {
     f.note.required = f.sim.checked;
     f.note.setCustomValidity("");
@@ -424,17 +487,29 @@ function edit() {
   };
   el("editor").showModal();
 }
-el("adjust").onclick = el("gate").onclick = el("linkDoc").onclick = edit;
+el("adjust").onclick = edit;
+el("gate").onclick = () => {
+  if (!source) return edit();
+  if (exitPlan) return el("exitPlan").scrollIntoView();
+  if (model) return el("applyResult").click();
+  go("lease");
+};
 el("cancel").onclick = () => el("editor").close();
 el("editForm").onsubmit = (e) => {
   e.preventDefault();
   const f = e.target.elements;
-  if (f.sim.checked && !f.note.value.trim()) {
+  if (!source && f.sim.checked && !f.note.value.trim()) {
     f.note.setCustomValidity("Describe this hypothetical exit.");
     f.note.reportValidity();
     return;
   }
   for (const k of ["a", "b", "c"]) state[k] = +f[k].value;
+  if (source) {
+    el("editor").close();
+    refresh();
+    go("brief");
+    return;
+  }
   const entered = f.fee.value === "" ? null : +f.fee.value;
   if (!source && entered !== state.fee) state.example = "manual";
   state.fee = entered;
@@ -461,6 +536,7 @@ el("plotToggle").onclick = () => {
 };
 el("reset").onclick = () => {
   plot = false;
+  if (source) resetInput();
   state = source ? { ...base(), fee: null, sim: false, note: "" } : base();
   refresh();
 };
@@ -579,10 +655,26 @@ if (location.hostname === "127.0.0.1") {
     .then((data) => {
       if (!data?.token) return;
       localToken = data.token;
-      text("mode", "On this Mac · Two engines");
+      hasExpert = !!data.models?.includes("expert");
+      for (const kind of data.models || [])
+        el("engine").add(
+          new Option(
+            {
+              expert: "Mac · Qwen3.6 35B-A3B",
+              base: "Mac · Qwen3 4B baseline",
+              tuned: "Mac · 4B LoRA experiment",
+            }[kind],
+            kind,
+          ),
+        );
+      if (data.models?.includes("expert") && !source && !el("engine").dataset.chosen) {
+        el("engine").value = "expert";
+        engineChange();
+      }
+      text("mode", "On this Mac · MLX and browser");
       text(
         "modeText",
-        "Detect leases automatically. Use Qwen3 in this browser, or run the larger 4B model on this Mac.",
+        "Choose a browser model or an installed MLX model on this Mac. Check each source before testing a move.",
       );
       if (source) controls();
     })
@@ -622,7 +714,38 @@ function node(tag, content, cls = "") {
   n.textContent = content;
   return n;
 }
+async function engineChange() {
+  const kind = el("engine").value;
+  if (!["small", "medium"].includes(kind)) {
+    text("modelReady", "Local inference · MLX / Metal");
+    return;
+  }
+  await switchModel(kind);
+  el("weightsLink").href = WEIGHTS;
+  showEngine();
+}
+el("engine").onchange = () => {
+  el("engine").dataset.chosen = "1";
+  engineChange();
+};
+async function localSelect(request, progress, signal) {
+  if (!localToken || location.hostname !== "127.0.0.1") throw Error("Mac bridge unavailable");
+  progress("Reading the evidence with MLX on this Mac…");
+  const res = await fetch("/select", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-LeaseLab": localToken },
+    body: JSON.stringify({ rows: request.rows, role: request.role, kind: el("engine").value }),
+    signal,
+  });
+  if (!res.ok)
+    throw Error("Local model unavailable or invalid response. Review the source or choose a browser model.");
+  return res.json();
+}
 async function showEngine() {
+  if (!["small", "medium"].includes(el("engine").value)) {
+    text("modelReady", "Local inference · MLX / Metal");
+    return;
+  }
   const status = await availability();
   text(
     "modelReady",
@@ -653,6 +776,31 @@ el("weightsFile").onchange = async (e) => {
   }
 };
 function resetInput() {
+  exitPlan = null;
+  el("exitPlan").hidden = true;
+  el("termsForm").reset();
+  for (const id of [
+    "origin4",
+    "conditionList",
+    "other4",
+    "pickDate",
+    "service4",
+    "feeBasis",
+    "blocks4",
+    "range4",
+    "headroom4",
+    "days4",
+    "cutoff",
+    "effective4",
+    "exit4",
+    "end4",
+    "fee4",
+    "late4",
+    "status4",
+  ])
+    el(id).replaceChildren();
+  el("termsForm").oninput = null;
+  el("clearChecks").onclick = null;
   state.fee = null;
   state.example = "manual";
   state.sim = false;
@@ -660,6 +808,9 @@ function resetInput() {
   if (el("editor").open) el("editor").close();
 }
 function clearOutput() {
+  review = null;
+  el("termEvidence").replaceChildren();
+  el("discovered").replaceChildren();
   model = null;
   resetInput();
   text("modelState", "");
@@ -672,6 +823,7 @@ function clearSource() {
   epoch++;
   work?.abort();
   work = null;
+  el("engine").disabled = false;
   const prior = source;
   source = null;
   file = null;
@@ -692,7 +844,7 @@ function clearSource() {
   if (localToken)
     text(
       "modeText",
-      "Detect leases automatically. Use Qwen3 in this browser, or run the larger 4B model on this Mac.",
+      "Choose a browser model or an installed MLX model on this Mac. Check each source before testing a move.",
     );
 }
 el("closeDoc").onclick = () => {
@@ -705,8 +857,9 @@ el("closeDoc").onclick = () => {
 };
 async function samplePDF(paired) {
   const gen = epoch;
+  const options = paired === "options";
   try {
-    const res = await fetch(paired ? "./pair.pdf" : "./example.pdf");
+    const res = await fetch(options ? "./options.pdf" : paired ? "./pair.pdf" : "./example.pdf");
     if (!res.ok) throw Error();
     const bytes = await res.arrayBuffer();
     const saved = paired ? null : await (await fetch("./example.json")).json();
@@ -714,7 +867,11 @@ async function samplePDF(paired) {
       await readFile(
         new File(
           [bytes],
-          paired ? "Willow & Juniper · two fictional leases.pdf" : "Willow Studio · fictional lease.pdf",
+          options
+            ? "Ash Works · fictional lease.pdf"
+            : paired
+              ? "Willow & Juniper · two fictional leases.pdf"
+              : "Willow Studio · fictional lease.pdf",
           { type: "application/pdf" },
         ),
         saved,
@@ -725,6 +882,7 @@ async function samplePDF(paired) {
   }
 }
 el("tryFile").onclick = () => samplePDF(false);
+el("tryOptions").onclick = () => samplePDF("options");
 el("tryPair").onclick = () => samplePDF(true);
 async function readFile(f, saved = null, demo = false) {
   clearSource();
@@ -734,10 +892,16 @@ async function readFile(f, saved = null, demo = false) {
   try {
     const { inspect } = await import("./inspect.js");
     if (gen !== epoch) return;
-    const doc = await inspect(f, (p, n) => {
-      if (gen === epoch && (p % 5 === 0 || p === n))
-        text("pdfState", "Finding lease boundaries · page " + p + " of " + n + "…");
-    });
+    const useLearned = el("learned").checked;
+    const doc = await inspect(
+      f,
+      (p, n) => {
+        if (gen === epoch && (p % 5 === 0 || p === n))
+          text("pdfState", "Finding lease boundaries · page " + p + " of " + n + "…");
+      },
+      useLearned,
+    );
+    doc.ranking = useLearned ? "CUAD + rules" : "Rules";
     if (gen !== epoch) {
       await doc.destroy();
       return;
@@ -774,7 +938,9 @@ function setupSections() {
   text(
     "meta",
     source.pages +
-      " pages · SHA-256 " +
+      " pages · " +
+      source.ranking +
+      " · SHA-256 " +
       source.hash.slice(0, 16) +
       "… · " +
       (fictional ? "Fictional training file" : "Private PDF · no upload to a server"),
@@ -784,11 +950,11 @@ function setupSections() {
     "scanText",
     source.imagePages +
       " pages with little or no English text. They may be scans, plans or blank. " +
-      (source.imagePages > 40
-        ? "OCR supports up to 40 sparse pages. Use a smaller document."
+      (source.imagePages > 160
+        ? "OCR supports up to 160 sparse pages. Use a smaller document."
         : "English OCR runs on this device. Verify any recognised text."),
   );
-  el("ocr").hidden = source.imagePages > 40 || !source.recover;
+  el("ocr").hidden = source.imagePages > 160 || !source.recover;
   text(
     "detected",
     n ? n + " possible lease" + (n === 1 ? "" : "s") + " found" : "No confident lease boundary",
@@ -876,6 +1042,9 @@ function select(s) {
 function controls() {
   if (!source) return;
   const busy = !!work;
+  el("secondPanel").hidden = !hasExpert || current.unconfirmed || current.invalid;
+  el("discover").disabled = busy;
+  el("engine").disabled = busy;
   for (const id of ["analyse", "runOne", "runAll", "ocr", "filter", "start", "end", "linkDoc", "applyResult"])
     el(id).disabled = busy;
   el("stop").hidden = !busy;
@@ -885,8 +1054,8 @@ function controls() {
     text(
       "modeText",
       usingOCR
-        ? "OCR text is available to browser Qwen. For MLX, open a searchable PDF."
-        : "Detect leases automatically. Use Qwen3 in this browser, or run the larger 4B model on this Mac.",
+        ? "The browser and MLX selectors can read OCR. The legacy whole-PDF reader requires a searchable file."
+        : "Choose a browser model or an installed MLX model on this Mac. Check each source before testing a move.",
     );
   const batch = source.sections.length > 1;
   el("runOne").hidden = busy || (!batch && !current.manual);
@@ -1024,7 +1193,7 @@ function displayResult() {
   text(
     "runKind",
     isLive
-      ? "Live · Qwen3 0.6B in browser"
+      ? "Live · " + m.model + " · " + m.engine
       : model.kind === "mac"
         ? "Live · Qwen3 4B on Mac"
         : "Saved example · Qwen3 4B",
@@ -1039,13 +1208,14 @@ function displayResult() {
         : k === "right"
           ? { tenant: "Tenant", landlord: "Landlord", both: "Both parties" }[value] || value
           : value;
+  review = reviewTerms(source, model, current, jumpToSource);
   for (const k of ["right", "timing", "notice", "payment"]) {
     const h = model.hits[k]?.find((x) => x.value != null && x.value === v[k] && (!isLive || x.chosen));
     const ok = !!h && v[k] !== undefined;
     const btn = node("button", "", ok ? "" : "blank");
     btn.dataset.result = k;
     btn.append(
-      node("span", fields[k]),
+      node("span", k === "timing" && review.rolling ? "Rolling threshold" : fields[k]),
       node("b", ok ? label(k, v[k]) : "Review"),
       node("small", ok ? "PDF p. " + h.page + " ↗" : k === "payment" ? "Fee unknown" : "No single value"),
     );
@@ -1062,8 +1232,7 @@ function displayResult() {
     };
     el("values").append(btn);
   }
-  const historical = v.timing && v.timing <= new Date().toISOString().slice(0, 10);
-  const supported = v.right === "tenant" && v.payment !== undefined && !model.ocr;
+
   el("applyResult").hidden = false;
   el("parties").hidden = !(model.other || model.party === "landlord");
   text("parties", "");
@@ -1095,23 +1264,6 @@ function displayResult() {
     }
   } else if (model.party === "landlord")
     text("parties", "Landlord clause. A tenant exit has not been established.");
-  text("applyResult", supported ? "Simulate three sites →" : "Check site limits →");
-  text(
-    "scenarioHint",
-    supported
-      ? (historical ? "Historical date. " : "") +
-          "Use " +
-          money(v.payment) +
-          " only as a hypothetical one-off fee. The model cannot establish timely service or satisfaction of conditions."
-      : (model.ocr ? "Check the original scan. " : "") +
-          "Moves stay on hold. " +
-          ceilingText(
-            results.rows.find((x) => x.capacity_a === 270),
-            results.rows,
-            state.years,
-          ) +
-          " Use Set assumptions to test a reviewed payment separately.",
-  );
   const obligation = model.hits.conditions?.find((x) => x.chosen);
   text("question", "");
   if (obligation) {
@@ -1159,6 +1311,7 @@ function displayResult() {
           ". Only exact source matches with unambiguous values are shown above.",
       ),
     );
+    if (m.rejected?.length) receipt.append(node("p", "Rejected field IDs · " + m.rejected.join(", ")));
     if (m.first)
       receipt.append(
         node(
@@ -1188,37 +1341,42 @@ function displayResult() {
   el("trace").open = false;
   text("modelState", "");
 }
+function jumpToSource(h) {
+  const doc = source;
+  go("lease");
+  setTimeout(() => {
+    if (doc && doc === source) {
+      turnPage(doc.span(h.page, h.start, h.end));
+      el("paper").scrollIntoView({ block: "center" });
+    }
+  }, 65);
+}
 el("applyResult").onclick = () => {
-  if (work || !source || !model || model.sha256 !== source.hash || model.pages.join() !== range.join())
+  if (
+    work ||
+    !source ||
+    !model ||
+    !review ||
+    model.sha256 !== source.hash ||
+    model.pages.join() !== range.join()
+  )
     return;
-  if (model.ocr || model.values.right !== "tenant" || model.values.payment === undefined) {
-    resetInput();
+  if (!exitPlan) {
     state.seats = 270;
-    state.note = "Evidence review required. No move priced.";
-    refresh();
-    go("brief");
-    return;
+    openExit(
+      review,
+      (p) => {
+        exitPlan = p;
+        state.note = p.note;
+        refresh();
+        state.fee = results.timeline.price;
+        state.sim = results.timeline.eligible;
+      },
+      jumpToSource,
+    );
   }
-  const h = model.hits.payment.find(
-    (x) => x.value === model.values.payment && (model.kind !== "live" || x.chosen),
-  );
-  if (!h || h.page < range[0] || h.page > range[1]) return;
-  if (model.kind === "live" && source.span(h.page, h.start, h.end).text !== h.quote) return;
-  const amount = model.values.payment;
-  state = {
-    ...state,
-    seats: 270,
-    fee: amount,
-    sim: true,
-    example: "manual",
-    note:
-      money(amount) +
-      " from PDF p. " +
-      h.page +
-      " · assume valid exercise for comparison only. VAT and other exit costs excluded.",
-  };
-  refresh();
   go("brief");
+  setTimeout(() => el("exitPlan").scrollIntoView({ block: "start" }), 90);
 };
 function loading(note, progress) {
   el("jobBox").hidden = false;
@@ -1300,7 +1458,14 @@ async function analyseBrowser(all) {
         commitRecord(s, { hold });
         continue;
       }
-      const r = await readInstrument(doc, s, candidates, runQwen, progress, signal);
+      const r = await readInstrument(
+        doc,
+        s,
+        candidates,
+        ["small", "medium"].includes(el("engine").value) ? runQwen : localSelect,
+        progress,
+        signal,
+      );
       if (work !== task || source !== doc) return;
       commitRecord(s, { result: r });
     }
@@ -1355,6 +1520,83 @@ el("analyse").onclick = async () => {
     commitRecord(section, { result: r });
   } catch (e) {
     failed(task, e);
+  } finally {
+    finish(task);
+  }
+};
+
+// A second reading is an independent review aid. Quotes never fill pricing inputs.
+el("discover").onclick = async () => {
+  if (!hasExpert || !localToken || !source || work || !rangeFromForm() || current.unconfirmed) return;
+  const doc = source,
+    scope = current,
+    box = el("discovered");
+  const task = new AbortController();
+  work = task;
+  controls();
+  box.replaceChildren();
+  loading("Checking broader passages with Qwen3.6 on this Mac…");
+  try {
+    const candidates = extractCandidates(doc.pageTexts, scope.start, scope.end);
+    if (candidates.flags.some((s) => /embedded instructions/i.test(s)))
+      throw Error("Inspect suspicious text manually.");
+    const passages = [];
+    for (let page = scope.start; page <= scope.end; page++) {
+      const text = doc.pageTexts[page - 1];
+      for (const match of text.matchAll(
+        /\b(?:break(?:ing)? (?:right|notice|dates?|clause|option|payment)|(?:early )?(?:determination|termination)|(?:end|determine|terminate) (?:this|the) (?:lease|term|tenancy)|months.{0,24}notice|vacant possession)\b/gi,
+      )) {
+        if (passages.some((h) => h.page === page && Math.abs(h.centre - match.index) < 730)) continue;
+        const start = Math.max(0, match.index - 420),
+          quote = text.slice(start, start + 1700);
+        const score =
+          (/break/i.test(match[0]) ? 5 : 0) +
+          (/months.{0,24}notice/i.test(quote) ? 5 : 0) +
+          (/tenant|lessee/i.test(quote) ? 3 : 0) +
+          (/break (?:right|date|notice)/i.test(quote) ? 3 : 0);
+        passages.push({ page, centre: match.index, start, quote, score });
+        if (passages.length > 500) break;
+      }
+      if (passages.length > 500) break;
+    }
+    const top = passages.sort((a, b) => b.score - a.score).slice(0, 10);
+    if (!top.length) throw Error("No review passages found. Inspect the original.");
+    const res = await fetch("/discover", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-LeaseLab": localToken },
+      body: JSON.stringify({ chunks: top.map((x) => x.quote) }),
+      signal: task.signal,
+    });
+    if (!res.ok) throw Error("Second read unavailable. Inspect the original pages.");
+    const response = await res.json();
+    if (work !== task || source !== doc || current !== scope) return;
+    box.append(
+      node(
+        "p",
+        "Independent review · " +
+          response.tokens +
+          " input tokens · " +
+          response.discarded +
+          " discarded · " +
+          response.relocated +
+          " passage IDs corrected by unique literal match. The suggested labels need review. Quotations do not change the simulation.",
+      ),
+    );
+    for (const item of response.verified) {
+      const h = top[item.id - 1],
+        a = h?.quote.indexOf(item.quote);
+      if (!h || a < 0) continue;
+      const start = h.start + a,
+        end = start + item.quote.length;
+      if (doc.pageTexts[h.page - 1].slice(start, end) !== item.quote) continue;
+      const btn = node("button", item.kind + " · p. " + h.page + " ↗   " + item.quote, "secondHit");
+      btn.onclick = () => jumpToSource({ page: h.page, start, end });
+      box.append(btn);
+    }
+    if (!box.querySelector("button"))
+      box.append(node("p", "No exact proposal survived. Inspect the original."));
+  } catch (e) {
+    if (work === task) box.textContent = e.message;
   } finally {
     finish(task);
   }
