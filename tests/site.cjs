@@ -64,6 +64,7 @@ async function test(engine) {
     await click("[type=submit]");
     assert.match(await summary(), /172,500/);
     await onLease();
+    await click("#fineTune summary");
     await page.fill("#end", "1");
     await click("#filter");
     await click("#linkDoc");

@@ -12,7 +12,7 @@ PALE = (0.93, 0.96, 0.90)
 GREEN = (0.21, 0.42, 0.33)
 
 
-def make():
+def make(replacements=()):
     with pdf.open() as doc:
         for i, (title, lines) in enumerate(
             [
@@ -63,6 +63,8 @@ def make():
             page = doc.new_page(width=595, height=800)
 
             def label(x, y, t, size=12, font="helv", col=INK):
+                for before, after in replacements:
+                    t = t.replace(before, after)
                 page.insert_text(
                     (x, y), t, fontsize=size, fontname=font, color=col, lineheight=1.6
                 )

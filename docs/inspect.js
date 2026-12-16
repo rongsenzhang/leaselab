@@ -1,5 +1,6 @@
 // In-browser page search. No PDF data is sent to a service or persisted.
 import { AnnotationMode, getDocument, GlobalWorkerOptions, Util } from "./vendor/pdf.min.mjs";
+import { segment } from "./sections.js";
 
 GlobalWorkerOptions.workerSrc = new URL("./vendor/pdf.worker.min.mjs", import.meta.url).href;
 const MAX_BYTES = 64 * 1024 * 1024;
@@ -30,7 +31,7 @@ async function pageText(page) {
       text += word.trimStart();
       runs.push({ item, start, end: text.length });
       newLine = false;
-    } else if (word && !text.endsWith(" ")) {
+    } else if (word && text && !text.endsWith(" ")) {
       text += " ";
     }
     if (item.hasEOL) newLine = true;
@@ -46,7 +47,25 @@ async function pageText(page) {
       }
     }
   }
-  return { text, runs };
+  return { text: text.trimEnd(), runs };
+}
+
+// Ranges are UTF-16 string offsets in the same normalised text returned to callers.
+function rangeBoxes(runs, text, start, end, cursor = 0) {
+  const boxes = [];
+  for (let i = cursor; i < runs.length && runs[i].start < end; i++) {
+    const { item, start: a, end: b } = runs[i];
+    if (b <= a || b <= start) continue;
+    boxes.push({
+      transform: item.transform,
+      width: item.width,
+      font: item.fontName,
+      line: b - a <= 600 ? text.slice(a, b) : "",
+      from: Math.max(0, (start - a) / (b - a)),
+      to: Math.min(1, (end - a) / (b - a)),
+    });
+  }
+  return boxes;
 }
 
 // Search ranking only. A date or notice term nearby does not validate an exit right.
@@ -78,20 +97,8 @@ function candidates(page, text, runs, best) {
     const score = relevance(term, clip);
     if (++count > 120) break;
     last = start;
-    const boxes = [];
     while (cursor < runs.length && runs[cursor].end <= start) cursor++;
-    for (let i = cursor; i < runs.length && runs[i].start < end; i++) {
-      const { item, start: a, end: b } = runs[i];
-      if (b <= a) continue;
-      boxes.push({
-        transform: item.transform,
-        width: item.width,
-        font: item.fontName,
-        line: b - a <= 600 ? text.slice(a, b) : "",
-        from: Math.max(0, (start - a) / (b - a)),
-        to: Math.min(1, (end - a) / (b - a)),
-      });
-    }
+    const boxes = rangeBoxes(runs, text, start, end, cursor);
     best.push({ hit: { page, text: clip, term }, boxes, score, start });
   }
   best.sort((a, b) => b.score - a.score);
@@ -127,6 +134,109 @@ function checkSize(size) {
   if (!size || size > MAX_BYTES) throw new Error("Choose a non-empty PDF up to 64 MiB.");
 }
 
+// The Tesseract.js 7 worker protocol lets us terminate even during model loading.
+// The assets are requested only by an explicit recover() call.
+function englishOcr(signal) {
+  const base = new URL("./vendor/ocr/", import.meta.url);
+  const worker = new Worker(new URL("worker.min.js", base));
+  let id = 0;
+  function job(action, payload) {
+    signal.throwIfAborted();
+    return new Promise((resolve, reject) => {
+      const jobId = String(++id);
+      const timer = setTimeout(() => finish(null, new Error("OCR timed out. Try a smaller scan.")), 90000);
+      const cancel = () => finish(null, signal.reason);
+      function finish(value, error) {
+        clearTimeout(timer);
+        signal.removeEventListener("abort", cancel);
+        worker.onmessage = worker.onerror = null;
+        if (error) reject(error);
+        else resolve(value);
+      }
+      signal.addEventListener("abort", cancel, { once: true });
+      worker.onerror = () => finish(null, new Error("The local OCR worker could not run."));
+      worker.onmessage = ({ data }) => {
+        if (data.jobId !== jobId || data.status === "progress") return;
+        if (data.status === "resolve") finish(data.data);
+        else finish(null, new Error("OCR failed. Check the local English OCR assets and try again."));
+      };
+      worker.postMessage({ workerId: "local", jobId, action, payload });
+    });
+  }
+  return {
+    async load() {
+      const corePath = new URL("tesseract-core-lstm.js", base).href;
+      await job("load", { options: { corePath, lstmOnly: true } });
+      await job("loadLanguage", {
+        langs: "eng",
+        options: { langPath: base.href, gzip: false, cacheMethod: "none", lstmOnly: true },
+      });
+      await job("initialize", { langs: "eng", oem: 1, config: {} });
+    },
+    async read(canvas) {
+      const blob = await new Promise((done) => canvas.toBlob(done, "image/png"));
+      if (!blob) throw new Error("Cannot rasterise this page.");
+      const image = new Uint8Array(await blob.arrayBuffer());
+      const result = await job("recognize", {
+        image,
+        options: {},
+        output: { tsv: true, text: false },
+      });
+      const words = [];
+      let text = "",
+        confidence = 0,
+        lexical = 0;
+      for (const line of (result.tsv || "").split("\n")) {
+        const cols = line.split("\t");
+        if (cols[0] !== "5" || !cols[11]?.trim()) continue;
+        const [x, y, w, h, score] = cols.slice(6, 11).map(Number);
+        const token = cols[11].normalize("NFKC").trim();
+        if (text) text += " ";
+        const start = text.length;
+        text += token;
+        confidence += score;
+        if (/[a-z]{3}/i.test(token)) lexical++;
+        words.push({
+          start,
+          end: text.length,
+          x: x / canvas.width,
+          y: y / canvas.height,
+          w: w / canvas.width,
+          h: h / canvas.height,
+        });
+      }
+      // Drawings can yield hundreds of isolated marks with plausible scores.
+      // Keep low-text pages unresolved instead of feeding noise to a reader.
+      if (
+        words.length < 3 ||
+        !(confidence / words.length >= 35) ||
+        lexical / words.length < 0.25 ||
+        sparse(text)
+      )
+        return;
+      return { text, words };
+    },
+    stop() {
+      worker.terminate();
+    },
+  };
+}
+
+function sparse(text) {
+  return text.replace(/[^a-z]/gi, "").length < 32;
+}
+
+function highlightOcr(ctx, words, start, end) {
+  const { width, height } = ctx.canvas;
+  ctx.save();
+  ctx.fillStyle = "rgba(255, 192, 0, .42)";
+  for (const word of words) {
+    if (word.end <= start || word.start >= end) continue;
+    ctx.fillRect(word.x * width - 2, word.y * height - 2, word.w * width + 4, word.h * height + 4);
+  }
+  ctx.restore();
+}
+
 export async function inspect(file, progress) {
   checkSize(file.size);
   return read(new Uint8Array(await file.arrayBuffer()), progress);
@@ -156,31 +266,45 @@ async function read(data, progress) {
     useWorkerFetch: false,
     disableWorkerRendering: true,
     useWasm: false,
+    // Same-origin PDF.js JavaScript decoders for fax masks and JPEG 2000.
+    wasmUrl: new URL("./vendor/ocr/", import.meta.url).href,
     enableXfa: false,
     useSystemFonts: true,
     disableAutoFetch: true,
     maxImageSize: 16_777_216,
     canvasMaxAreaInBytes: 64 * 1024 * 1024,
   });
-  const best = [];
-  let closed = false;
+  const best = [],
+    pageTexts = [],
+    ocrPages = [];
+  const missing = new Set(),
+    ocrWords = new Map();
+  let closed = false,
+    ongoing;
   async function destroy() {
     if (closed) return;
     closed = true;
+    ongoing?.abort();
+    ocrWords.clear();
+    missing.clear();
     best.length = 0;
+    pageTexts.length = 0;
     await task.destroy();
   }
   try {
     const pdf = await task.promise;
     const pages = pdf.numPages;
     if (pages > 1500) throw new Error("Choose a PDF with at most 1,500 pages.");
-    let imagePages = 0;
+    let characters = 0;
     for (let p = 1; p <= pages; p++) {
       const page = await pdf.getPage(p);
       try {
         const { text, runs } = await pageText(page);
-        // This also flags blank pages and image pages containing only a printed number.
-        if (!/[a-z]{2}/i.test(text)) imagePages++;
+        characters += text.length;
+        if (characters > 32_000_000) throw new Error("Choose a smaller document for local review.");
+        pageTexts.push(text);
+        // Scans sometimes have a searchable footer or an electronic signature ID.
+        if (sparse(text)) missing.add(p);
         candidates(p, text, runs, best);
       } finally {
         page.cleanup();
@@ -188,6 +312,90 @@ async function read(data, progress) {
       progress?.(p, pages);
     }
     const hits = best.map((row) => row.hit);
+    const sections = [];
+    function refreshSections() {
+      sections.splice(0, sections.length, ...segment(pageTexts));
+      for (const section of sections) {
+        const inside = (p) => p >= section.start && p <= section.end;
+        if (ocrPages.some(inside) || missing.size > 40 || [...missing].some(inside)) {
+          section.confidence = "review";
+          section.reason += " Check OCR and any sparse pages against the original.";
+        }
+      }
+    }
+    refreshSections();
+
+    async function recover(progress, signal) {
+      if (closed) throw new Error("This PDF has been closed.");
+      if (ongoing) throw new Error("OCR is already running.");
+      signal?.throwIfAborted();
+      if (!missing.size) return [];
+      if (missing.size > 40) {
+        throw new RangeError(
+          "OCR supports at most 40 sparse pages. Select one lease in a smaller PDF. Unread pages remain unresolved.",
+        );
+      }
+      const controller = new AbortController();
+      const cancel = () => controller.abort();
+      const canvas = document.createElement("canvas");
+      const updates = new Map();
+      let ocr;
+      ongoing = controller;
+      signal?.addEventListener("abort", cancel, { once: true });
+      try {
+        const total = missing.size;
+        let done = 0;
+        progress?.(done, total);
+        controller.signal.throwIfAborted();
+        ocr = englishOcr(controller.signal);
+        await ocr.load();
+        for (const page of missing) {
+          controller.signal.throwIfAborted();
+          await render({ page }, canvas);
+          controller.signal.throwIfAborted();
+          const scanned = await ocr.read(canvas);
+          if (scanned && scanned.text.length > pageTexts[page - 1].length) updates.set(page, scanned);
+          progress?.(++done, total);
+        }
+        // Commit together. Cancellation leaves all prior evidence intact.
+        controller.signal.throwIfAborted();
+        for (const [page, { text, words }] of updates) {
+          pageTexts[page - 1] = text;
+          ocrWords.set(page, words);
+          missing.delete(page);
+          ocrPages.push(page);
+          for (let i = best.length - 1; i >= 0; i--) if (best[i].hit.page === page) best.splice(i, 1);
+          candidates(page, text, [], best);
+        }
+        ocrPages.sort((a, b) => a - b);
+        hits.splice(0, hits.length, ...best.map((row) => row.hit));
+        refreshSections();
+        return [...updates.keys()];
+      } finally {
+        ocr?.stop();
+        canvas.width = canvas.height = 0;
+        ongoing = undefined;
+        signal?.removeEventListener("abort", cancel);
+      }
+    }
+
+    function span(page, start, end) {
+      if (closed) throw new Error("This PDF has been closed.");
+      if (
+        !Number.isInteger(page) ||
+        page < 1 ||
+        page > pages ||
+        !Number.isInteger(start) ||
+        !Number.isInteger(end) ||
+        start < 0 ||
+        end <= start ||
+        end > pageTexts[page - 1].length
+      ) {
+        throw new RangeError("Invalid PDF text range.");
+      }
+      const text = pageTexts[page - 1].slice(start, end);
+      return { page, start, end, text, term: text };
+    }
 
     async function render(hit, canvas) {
       if (closed) throw new Error("This PDF has been closed.");
@@ -202,6 +410,18 @@ async function read(data, progress) {
       try {
         page = await pdf.getPage(hit.page);
         if (closed || drawing.get(canvas) !== ticket) return;
+        let selected;
+        const words = ocrWords.get(hit.page);
+        if (hit.start !== undefined && hit.end !== undefined && !hit.sourceBoxes) {
+          // Recreate only this page's geometry. A long filing need not retain
+          // hundreds of thousands of position records in the browser.
+          const { text, runs } = words ? { text: pageTexts[hit.page - 1] } : await pageText(page);
+          if (closed || drawing.get(canvas) !== ticket) return;
+          if (text !== pageTexts[hit.page - 1] || span(hit.page, hit.start, hit.end).text !== hit.text) {
+            throw new Error("The selected passage no longer matches this page.");
+          }
+          if (!words) selected = rangeBoxes(runs, text, hit.start, hit.end);
+        }
         const size = page.getViewport({ scale: 1 });
         const scale = Math.min(2.5, 2200 / Math.max(size.width, size.height));
         const viewport = page.getViewport({ scale });
@@ -238,7 +458,11 @@ async function read(data, progress) {
             ctx.fillRect(Math.min(x, u) - 1, Math.min(y, v) - 1, Math.abs(u - x) + 2, Math.abs(v - y) + 2);
           }
           ctx.restore();
-        } else if (row) highlight(ctx, viewport, row.boxes);
+        } else if (words && (hit.start !== undefined || row)) {
+          const start = hit.start ?? row.start;
+          highlightOcr(ctx, words, start, hit.end ?? start + row.hit.term.length);
+        } else if (selected) highlight(ctx, viewport, selected);
+        else if (row) highlight(ctx, viewport, row.boxes);
       } catch (error) {
         if (!closed && drawing.get(canvas) === ticket && error.name !== "RenderingCancelledException")
           throw error;
@@ -247,7 +471,24 @@ async function read(data, progress) {
         page?.cleanup();
       }
     }
-    return { pages, hash, hits, imagePages, render, destroy };
+    return {
+      pages,
+      hash,
+      hits,
+      pageTexts,
+      sections,
+      span,
+      render,
+      recover,
+      ocrPages,
+      destroy,
+      get imagePages() {
+        return missing.size;
+      },
+      get sparsePages() {
+        return [...missing];
+      },
+    };
   } catch (error) {
     await destroy();
     throw error;

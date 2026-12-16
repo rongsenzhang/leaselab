@@ -1,26 +1,33 @@
-# LeaseLab
+# LeaseLab · V3
 
-[Open the interactive demo](https://rongsenzhang.github.io/leaselab/) · [Read the extraction audit](AUDIT.md) · [Inspect the notebook](LeaseLab.ipynb)
+[Try a new PDF in your browser](https://rongsenzhang.github.io/leaselab/#lease) · [Review the V3 audit](V3_AUDIT.md) · [Open the decision room](https://rongsenzhang.github.io/leaselab/#brief) · [Inspect the Mac notebook](LeaseLab.ipynb)
 
-**Can an office with 350 desks release 80?** In a synthetic three-site case, a late correction changes the peak at Site A from 231 to 235 people. That puts 260 desks above a 90% operating limit. A 270-desk layout still fits. With the example exit payment and all conditions assumed satisfied, it costs £220,188.50 more than staying over one year and £149,811.50 less over three years. One-off costs change the answer.
+**Can a different lease change the decision to release 80 desks?** Open one PDF containing two fictional leases. A three-year move to 270 desks saves £172,500 with the first fee and costs an extra £30,000 with the second. Only the fee changes. A payment above £255,000 wipes out the cost advantage in this example.
 
-An independent, AI-assisted research prototype. It uses public historical exhibits, synthetic workplace data and a separate public electricity experiment. It has no customer data, institutional endorsement or authority to give notice. The properties in the PDFs are not the simulated sites.
+Independent AI-assisted research prototype. The three offices, desk counts, costs and energy inputs are simulated. The historical leases test document reading. Their premises and outcomes are separate from the simulated offices. No endorsement, customer data or authority to exercise a break is implied.
 
-## Try it in two minutes
+## Try it
 
-1. In **Decision room** select 260 desks. Toggle the 231 and 235 readings. Then try 270 desks over one and three years. Select **Trade-offs** to compare costs, annual energy and spare capacity.
-2. In **Lease evidence**, open the links to PDF pp. 32, 57 and 58 of the [2025 issuer filing](https://ir.smartkem.com/sec-filings/all-sec-filings/content/0001558370-25-011221/0001558370-25-011221.pdf). Notice service is unverified. Press **See the case on hold**. The initial brief uses a clearly hypothetical exit for illustration.
-3. Choose **Try sample PDF** to replay a saved Qwen run on a fictional two-page lease. Click a quotation to see the page highlight. The replay is bound to the SHA-256 of the included fixture. Or choose your own PDF to search it in the browser. This resets the fee and exit assumption. On the local edition select one exhibit, run Qwen and review each candidate. Deliberately enter a fee, a hypothetical exit assumption and a note to compare a new scenario. A blank payment and £0 have different meanings.
-4. In **Model tests** compare the ridge, generative and policy baselines. The measured results include cases where the simpler method wins.
+1. Open **Lease evidence**. Select **Try two leases** or **Choose PDF**. Use an authorised English commercial lease or a public filing. Look at the proposed ranges. No page input is needed for recognised documents. Use **Read scanned pages** for image-only text. If recognition is inconclusive, inspect **Adjust pages**.
+2. Select **Analyse all 2 with Qwen** for the pair, or **Analyse with Qwen** for a single detected document. Keep the tab open. The first live run needs a modern desktop browser, enough working memory and a roughly 397 MB download from Hugging Face. No account or API key is required. **Saved example** opens a separate, clearly labelled, hash-bound replay.
+3. Click the payment, date, notice or holder to check the highlighted PDF passage. **Evidence checks & run details** shows which IDs the model chose, run time, token counts and review flags. Select **Simulate three sites** to deliberately assume valid exercise and transfer a supported fee into a hypothetical comparison. Choose the second lease to repeat. Switching leases clears the last price and assumption.
+4. If the fee is uncertain, **Check site limits** compares capacity and displays the break-even amount where feasible. The move remains on hold. After manual review you can use **Set assumptions** with a separate reason and payment. Blank means unknown. Zero is an explicit input.
+5. In **Decision room**, compare 260 and 270 desks at peaks of 231 and 235 people. Change the time horizon and inspect **Trade-offs**. **Model tests** contains separate, precomputed experiments.
 
 | Capability | GitHub Pages | Local Apple silicon edition |
 |---|---|---|
-| Layout comparison, print and scenario JSON | Live JavaScript | Same interface |
-| PDF inspection | On-device PDF.js search and highlighted pages | Same, plus local inference |
-| Language model | Saved SmartKem facts, no live model | MLX Qwen3 4B, pinned 4-bit weights |
-| Exact source audit | Links to original pages for the example | Page, span, bounding boxes, file digest and notebook screenshots |
-| Scans | Flags pages without usable English text | Optional [Vision OCR](tools/OCR.md) to a separate file |
-| Experiments | Precomputed metrics | Python and PyTorch reruns |
+| PDF review | PDF.js, structural boundary detection, local English OCR, evidence highlights | Same browser flow, plus optional [Vision OCR](tools/OCR.md) |
+| Live inference | Qwen3 0.6B Q4_K_M via llama.cpp / WebAssembly in the tab | Same, plus a separate MLX Qwen3 4B reader for one selected exhibit |
+| Decision | Three capacity checks, discrete Pareto comparison, print and JSON | Same interface, plus a Python workflow and notebook |
+| Research | Saved comparisons | Python and PyTorch reruns |
+
+The web app [proposes boundaries](docs/sections.js), [retrieves clause candidates](docs/clauses.js) and [asks Qwen](docs/analysis.js) to select evidence IDs or abstain. Code checks the actual page text and the consistency of field values. The model can also propose a short review question. A second, narrower prompt can check a missed grant. The [planner](docs/solve.js) computes costs separately. Read the [scope, first attempts and failure cases](V3_AUDIT.md) before interpreting results.
+
+## Data and limits
+
+GitHub Pages serves the app. Its browser reader has no remote inference endpoint. On the hosted path, selected files, OCR images, prompts and model outputs are processed in the tab. Network requests load the site assets and the pinned model. GitHub and the model host see ordinary web request metadata. A verified weight file can be supplied manually if the download fails. The app reuses weights in the current tab and attempts browser caching across visits. Availability depends on storage policy. Removing the PDF releases the model worker and clears the review and lease assumptions. Keep exports private.
+
+Use a trusted desktop browser. Maximum input is 64 MiB, 1,500 pages and 32 million normalised characters. The text search keeps up to 80 ranked passages. OCR is optional for up to 40 sparse pages. Rules focus on ordinary English commercial break clauses with month-based notice and fixed GBP payments. Check dates, related instruments, service requirements, conditions and all OCR manually.
 
 ## Local installation
 
@@ -33,7 +40,7 @@ Tested on an Apple silicon Mac with Python 3.12. The initial setup needs the int
 
 Alternatively, run `./Open_Notebook.command` and execute [LeaseLab.ipynb](LeaseLab.ipynb) from the first cell. The first example downloads the public SmartKem filing if absent and checks its SHA-256. For a different contract, use a local path and its inclusive, one-based PDF range. Each MLX generation is fresh. The optional OCR workflow requires Apple command line tools. `LEASELAB_PYTHON` can point to a Python 3.12 executable. The shared runtime lives under `~/.cache/qmul-leaselab`.
 
-The Mac web edition binds to 127.0.0.1 and accepts PDFs in memory only from its own origin. The hosted edition has no model endpoint. It loads static assets and processes selected documents in the browser. Browser inspection supports up to 64 MiB and 1,500 pages and shows up to 80 ranked passages. The page filter restricts these results. Select one exhibit before local inference. Use authorised documents on a trusted machine. Notebook outputs, local OCR derivatives and exported scenarios can be sensitive. Keep them private. Clear notebook outputs before any commit.
+The MLX web bridge binds to 127.0.0.1. Only the Mac model button sends a PDF to that local process. Browser OCR stays in the tab. For MLX with scans, open a separate searchable derivative. The Python notebook retains explicit page inputs for reproducible runs. Clear its outputs before committing.
 
 ## What the software checks
 
@@ -51,11 +58,17 @@ source "$HOME/.cache/qmul-leaselab/venv/bin/activate"
 python -m unittest discover -s tests -p 'test_*.py'
 python -m unittest planning.test_pareto tools.test_scan_ocr
 node tests/solve.mjs
+node --test tests/sections.mjs tests/analysis.mjs
+node tests/clauses.mjs
+# With Playwright, Chromium and WebKit installed
+PYTHON=python node tests/sections.cjs --ocr
+node tests/live.cjs
+node tests/live.cjs https://rongsenzhang.github.io/leaselab/ webkit
 ```
 
-The browser checks above use Node 24. To rerun the saved experiments in a separate Python 3.12 environment, install `research/requirements.txt`, change into `research/` and run `python experiments.py`, `python bdg2.py` and `python sensitivity.py`. See the [experiment notes](research/README_ZH.md) for splits and interpretation. No third-party lease PDFs, raw meter readings or model weights are redistributed. The two-page training PDF is fictional and can be rebuilt with `python -m tools.fixture` in the MLX environment.
+The browser checks above use Node 24. To rerun the saved experiments in a separate Python 3.12 environment, install `research/requirements.txt`, change into `research/` and run `python experiments.py`, `python bdg2.py` and `python sensitivity.py`. See the [experiment notes](research/README_ZH.md) for splits and interpretation. No third-party lease PDFs, raw meter readings or model weights are redistributed. Rebuild the fictional fixtures with `python -m tools.fixture` and `python -m tools.packet` in the MLX environment.
 
-The interface uses locally served [PDF.js](docs/vendor/README.md), [DM Sans](docs/type/dm-sans-OFL.txt) and [Newsreader](docs/type/newsreader-OFL.txt). The sample inputs and measurements are provided for research and demonstration.
+The interface uses locally served [wllama](docs/vendor/wllama/README.md), [Tesseract.js](docs/vendor/ocr/README.md), [PDF.js](docs/vendor/README.md), [DM Sans](docs/type/dm-sans-OFL.txt) and [Newsreader](docs/type/newsreader-OFL.txt). The sample inputs and measurements are provided for research and demonstration.
 
 ### Reproduce the four-case retest
 

@@ -6,11 +6,12 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self'; script-src 'self'; worker-src 'self' blob:; font-src 'self' blob: data:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'"
+      content="default-src 'self'; connect-src 'self' blob: https://huggingface.co https://*.hf.co https://*.huggingface.co; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; font-src 'self' blob: data:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
-    <title>LeaseLab · Workplace decisions</title>
+    <title>LeaseLab · Lease review & workplace decisions</title>
     <link rel="icon" href="icon.svg" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="review.css" />
   </head>
   <body>
     <header>
@@ -111,54 +112,133 @@
         </div>
       </section>
       <section id="lease" class="view" hidden>
-        <div class="intro">
-          <div class="eyebrow">01 &nbsp; / &nbsp; Source review</div>
-          <h1>Check the lease.</h1>
-          <p>Trace a term back to the page. Keep contractual evidence separate from planning assumptions.</p>
-        </div>
-        <div class="panel drop" id="drop">
+        <div class="inbox" id="drop">
           <div>
-            <b id="mode">Browser search · PDF.js</b>
+            <div class="eyebrow"><i></i> LeaseLab 03 &nbsp; / &nbsp; Live analysis</div>
+            <h1>Read the whole file.</h1>
             <p id="modeText">
-              Open an English PDF to search and highlight pages on this device. Run the local Mac edition for
-              Qwen inference.
+              Drop an English PDF here. Find separate leases, review the source pages and test a move across
+              three sites.
             </p>
+            <div class="sourceActions">
+              <button id="choose" class="lime">Choose PDF &nbsp; ↑</button>
+              <button id="tryPair" class="soft">Try two leases &nbsp; →</button>
+              <button id="tryFile" class="plain">Saved example</button>
+            </div>
           </div>
-          <div class="flex" style="gap: 10px; flex-wrap: wrap">
-            <button id="tryFile" class="outline">Try sample PDF</button
-            ><button id="choose" class="primary">Choose PDF &nbsp; ↑</button>
+          <div class="engineCard">
+            <div class="chipArt" aria-hidden="true">
+              <svg
+                width="52"
+                height="44"
+                viewBox="0 0 52 44"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+              >
+                <path d="m3 15 23-12 23 12-23 12z" fill="#d1f497" stroke="#d1f497" />
+                <path d="m3 22 23 12 23-12M3 29l23 12 23-12" />
+                <path d="m18 15 8 4 8-4-8-4z" fill="#183f34" stroke="#183f34" />
+              </svg>
+            </div>
+            <b id="mode">Qwen3 · In your browser</b>
+            <p>
+              No sign-in or API key. Your file stays on your device. First live run downloads a 397 MB model
+              from Hugging Face.
+            </p>
+            <span id="modelReady">English text · PDF up to 64 MiB</span>
           </div>
         </div>
         <div id="pdfState" role="status"></div>
         <div id="reading" hidden>
-          <div class="sectionHead">
+          <div class="sectionHead fileHead">
             <div>
               <h2 id="filename"></h2>
               <p id="meta"></p>
             </div>
             <button class="outline" id="closeDoc">Remove PDF</button>
           </div>
-          <div class="panel scope">
-            <div>
-              <label>First page <input id="start" type="number" min="1" /></label
-              ><label>Last page <input id="end" type="number" min="1" /></label>
-            </div>
-            <button class="outline" id="filter">Filter pages</button
-            ><button class="primary" id="analyse" hidden>Run local Qwen</button
-            ><button class="outline" id="linkDoc">Set assumptions ↗</button>
-            <p>
-              Use one lease at a time. A filing can contain unrelated exhibits. A search hit is a lead for
-              review.
-            </p>
+          <div id="scanBox" hidden class="infoRow">
+            <span id="scanText"></span><button id="ocr" class="outline">Read scanned pages</button>
           </div>
+          <section class="panel detect" aria-label="Detected leases">
+            <div class="topline">
+              <div>
+                <h3 id="detected">Lease candidates</h3>
+                <p id="rangeHelp"></p>
+              </div>
+              <div class="sourceActions">
+                <button class="outline" id="analyse" hidden>Run Mac Qwen 4B</button>
+                <button class="outline" id="runOne">Analyse selected</button>
+                <button class="primary" id="runAll">Analyse all with Qwen &nbsp; →</button>
+                <button class="outline" id="stop" hidden>Stop</button>
+              </div>
+            </div>
+            <div id="segments" aria-label="Select an instrument"></div>
+            <div class="boundary">
+              <p id="basis"></p>
+              <details id="fineTune">
+                <summary>Adjust pages</summary>
+                <div class="scope">
+                  <label>First page <input id="start" type="number" min="1" /></label>
+                  <label>Last page <input id="end" type="number" min="1" /></label>
+                  <button class="outline" id="filter">Apply range</button>
+                </div>
+                <p>
+                  Use this only to correct a boundary. Check covers, signatures, annexes, variations and any
+                  linked documents.
+                </p>
+              </details>
+            </div>
+            <div id="jobBox" hidden>
+              <progress id="progress" max="1" aria-label="Model progress"></progress>
+              <div id="jobLabel" role="status"></div>
+            </div>
+            <div id="trouble" hidden>
+              <p id="issue" role="alert"></p>
+              <details>
+                <summary>Download blocked?</summary>
+                <p>
+                  You can
+                  <a id="weightsLink" target="_blank" rel="noopener">download these exact weights ↗</a> in a
+                  desktop browser, then select that .gguf file below. LeaseLab checks the SHA-256 before use.
+                </p>
+                <input type="file" id="weightsFile" accept=".gguf" />
+              </details>
+            </div>
+          </section>
           <div id="modelState" role="status"></div>
+          <section id="resultCard" hidden class="panel">
+            <div class="topline">
+              <div>
+                <div class="eyebrow" id="runKind"></div>
+                <h3 id="titleResult"></h3>
+              </div>
+              <button class="primary" id="applyResult" hidden>Compare three sites →</button>
+            </div>
+            <div id="values"></div>
+            <div id="parties" hidden></div>
+            <p id="question"></p>
+            <div id="scenarioHint"></div>
+            <details id="trace">
+              <summary>Evidence checks &amp; run details</summary>
+              <div id="receipt"></div>
+            </details>
+          </section>
+          <div class="topline proofTitle">
+            <div>
+              <h3>Source pages</h3>
+              <p id="hitHelp">Choose a passage to highlight the evidence.</p>
+            </div>
+            <button class="outline" id="linkDoc">Set assumptions ↗</button>
+          </div>
           <div class="readingGrid">
             <div id="hits" class="panel"></div>
             <div class="panel page">
               <div class="paging">
-                <button class="outline" id="prev" aria-label="Previous page">←</button
-                ><label>Go to page <input id="pageNum" type="number" min="1" /></label
-                ><button class="outline" id="next" aria-label="Next page">→</button>
+                <button class="outline" id="prev" aria-label="Previous page">←</button>
+                <label>Go to page <input id="pageNum" type="number" min="1" /></label>
+                <button class="outline" id="next" aria-label="Next page">→</button>
               </div>
               <canvas id="paper"></canvas>
             </div>
@@ -214,13 +294,19 @@
           </div>
         </div>
         <details class="method" open>
-          <summary>Run a full analysis on your Mac</summary>
+          <summary>How the browser and Mac editions work</summary>
           <p>
-            Download the
-            <a href="https://github.com/rongsenzhang/leaselab" target="_blank" rel="noopener">repository ↗</a
-            >. Run <code>setup.command</code> once, then <code>Open_Lab.command</code> or
-            <code>Open_Notebook.command</code>. The local edition pairs this review with Qwen3 4B, exact
-            source spans and optional Apple Vision OCR. A model match still needs human interpretation.
+            Open a PDF or try the two fictional leases. The browser proposes page ranges from headings,
+            parties and document structure. Check the boundaries, then run Qwen3 0.6B locally with
+            WebAssembly. Rules shortlist clause candidates. Qwen selects evidence IDs or abstains and can
+            propose a review question. Code checks values and source spans, page locations and fees. A human
+            still checks the contract and authorises any real action.
+            <br /><br />The
+            <a href="https://github.com/rongsenzhang/leaselab" target="_blank" rel="noopener"
+              >Mac edition ↗</a
+            >
+            also offers Qwen3 4B with MLX through a loopback service and a Python notebook. The public site
+            has no inference server.
           </p>
         </details>
       </section>

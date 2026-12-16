@@ -1,3 +1,6 @@
+import { availability, WEIGHTS, importWeights, runQwen, release } from "./inference.js";
+import { readInstrument } from "./analysis.js";
+import { extractCandidates } from "./clauses.js";
 import { evaluate } from "./solve.js";
 import { campus } from "./campus.js";
 const el = (id) => document.getElementById(id);
@@ -87,6 +90,7 @@ function refresh() {
       ? "Should we keep<br><em>350 desks?</em>"
       : "Can we release<br><em>" + (350 - seats) + " desks?</em>";
   const limit = row.limit_a;
+  const costLimit = ceilingText(row, rows, years);
   const over = row.breaches.length
     ? "Site " + row.breaches.join(" and ") + " above the 90% planning limit. "
     : "";
@@ -139,7 +143,7 @@ function refresh() {
         ? (fictional ? "Fictional sample · pp. " : "Private PDF · pp. ") +
           range.join("–") +
           " · " +
-          (live ? "Manual scenario only. " + note : "No fee or legal clearance is imported automatically.")
+          (live ? "Hypothetical only. " + note : "No fee or legal clearance is imported automatically.")
         : state.example === "adc"
           ? "ADC historical fee · £300,000 excl. VAT · Hypothetical exit only."
           : state.example === "manual" || fee !== 105188.5
@@ -255,6 +259,9 @@ function refresh() {
     ". Modelled cost at A is " +
     money(row.cost_gbp) +
     '. Site B and C costs are held constant. Totals are undiscounted and exclude VAT and unspecified exit costs.</p><p>All layouts and workplace counts are synthetic. The worked case uses an illustrative fee from a separate public filing. No actual saving or legal entitlement is established.</p><p id="auditLine"></p>';
+  if (row.capacity_a !== 350 && costLimit) {
+    el("summary").append(node("p", costLimit, "ceiling"));
+  }
   text(
     "auditLine",
     (live ? "Hypothetical · " : "Review required · ") +
@@ -271,6 +278,32 @@ function refresh() {
       " · " +
       note,
   );
+}
+// Cost parity is meaningful even if no break fee can be priced.
+// Never pass the derived ceiling back to the planner as an observed fee.
+function ceilingText(row, rows, years) {
+  if (row.capacity_a === 350) return "";
+  if (row.breaches.length)
+    return "Review capacity at " + row.breaches.join(", ") + " before comparing any fee.";
+  const stay = rows.find((x) => x.capacity_a === 350);
+  const annual = (r) => r.annual_non_electric_gbp * 100 + r.annual_electricity_kwh * 25;
+  const parity = ((annual(stay) - annual(row)) * years - 100 * row.one_off_gbp) / 100;
+  const window = years + " year" + (years === 1 ? "" : "s");
+  return parity >= 0
+    ? "Break-even fee at " +
+        row.capacity_a +
+        " desks over " +
+        window +
+        " · " +
+        money(parity, 0) +
+        ". Paying more makes staying cheaper."
+    : "At " +
+        row.capacity_a +
+        " desks even a zero fee would cost " +
+        money(-parity, 0) +
+        " more than staying over " +
+        window +
+        ".";
 }
 function drawPlot(rows, selected) {
   const priced = rows.filter((r) => r.cost_gbp !== null);
@@ -349,6 +382,10 @@ function edit() {
     go("lease");
     return;
   }
+  if (source && work) {
+    go("lease");
+    return;
+  }
   const f = el("editForm").elements;
   for (const k of ["a", "b", "c", "note", "fee"]) f[k].value = state[k] ?? "";
   f.sim.checked = state.sim;
@@ -371,8 +408,8 @@ function edit() {
   text(
     "feeNote",
     source
-      ? model?.values?.payment !== undefined
-        ? "Local candidate " +
+      ? model?.values?.payment !== undefined && !model.ocr
+        ? "Review candidate " +
           money(model.values.payment) +
           ". Check the page and type a reviewed scenario value."
         : "A different PDF does not inherit the worked example fee."
@@ -380,7 +417,7 @@ function edit() {
         ? "ADC historical fee of £300,000 excluding VAT. Review page 488."
         : "The worked example uses £105,188.50 excluding VAT. Review the source on the Lease evidence tab.",
   );
-  el("copyFee").hidden = model?.values?.payment === undefined;
+  el("copyFee").hidden = model?.values?.payment === undefined || !!model?.ocr;
   el("copyFee").onclick = () => {
     f.fee.value = model.values.payment;
     f.fee.focus();
@@ -440,7 +477,26 @@ el("download").onclick = () => {
   const data = {
     type: "Hypothetical only. No authorisation.",
     source: source
-      ? { sha256: source.hash, pages: range }
+      ? {
+          sha256: source.hash,
+          pages: range,
+          lease: current?.title,
+          scope: current?.confidence,
+          evidence: model
+            ? {
+                mode: model.kind,
+                model: model.meta?.model,
+                digest: model.meta?.digest,
+                selected: model.choices,
+                check: "Human review required",
+                fee_source_page: model.hits.payment?.find(
+                  (h) => h.value === model.values.payment && (h.chosen || model.kind !== "live"),
+                )?.page,
+                fee_matches_candidate: state.fee !== null && state.fee === model.values.payment,
+                ocr: model.ocr || false,
+              }
+            : null,
+        }
       : state.example === "adc"
         ? { url: adc, pages: [459, 491] }
         : state.example === "manual"
@@ -523,12 +579,12 @@ if (location.hostname === "127.0.0.1") {
     .then((data) => {
       if (!data?.token) return;
       localToken = data.token;
-      text("mode", "Local edition · Qwen3 4B + PDF.js");
+      text("mode", "On this Mac · Two engines");
       text(
         "modeText",
-        "Search on this Mac. Select the exhibit, then run Qwen on the local Python server. Documents are handled in memory.",
+        "Detect leases automatically. Use Qwen3 in this browser, or run the larger 4B model on this Mac.",
       );
-      el("analyse").hidden = false;
+      if (source) controls();
     })
     .catch(() => {});
 }
@@ -547,66 +603,140 @@ for (const kind of ["dragover", "drop", "dragleave"])
     el("drop").classList.toggle("hover", kind === "dragover");
     if (kind === "drop" && e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
   });
-function clearModel() {
-  job++;
-  model = null;
-  text("modelState", "");
-  el("analyse").disabled = false;
-  state.example = "manual";
+
+let current = null,
+  work = null,
+  records = new Map();
+const fields = {
+  right: "Option holder",
+  timing: "Break date",
+  notice: "Notice period",
+  payment: "Break payment",
+  conditions: "Conditions",
+};
+const rangeKey = (s) => s.start + "-" + s.end;
+const summaryPages = (s) => (s.start === s.end ? "p. " + s.start : "pp. " + s.start + "–" + s.end);
+function node(tag, content, cls = "") {
+  const n = document.createElement(tag);
+  n.className = cls;
+  n.textContent = content;
+  return n;
+}
+async function showEngine() {
+  const status = await availability();
+  text(
+    "modelReady",
+    {
+      new: "Download on first live run",
+      ready: "Model ready · on this device",
+      cached: "Weights cached on this device",
+      memory: "Verified weights in this tab",
+    }[status],
+  );
+}
+showEngine();
+el("weightsLink").href = WEIGHTS;
+el("weightsFile").onchange = async (e) => {
+  const weights = e.target.files?.[0],
+    id = epoch;
+  if (!weights) return;
+  e.target.value = "";
+  text("issue", "Checking model file…");
+  try {
+    await importWeights(weights);
+    if (id === epoch) {
+      text("issue", "Model verified. Press Analyse again.");
+      showEngine();
+    }
+  } catch {
+    if (id === epoch) text("issue", "Wrong file or checksum. Use the linked Q4_K_M model.");
+  }
+};
+function resetInput() {
   state.fee = null;
+  state.example = "manual";
   state.sim = false;
   state.note = "";
+  if (el("editor").open) el("editor").close();
+}
+function clearOutput() {
+  model = null;
+  resetInput();
+  text("modelState", "");
+  el("resultCard").hidden = true;
+  el("trouble").hidden = true;
+  for (const k of ["hits", "titleResult", "values", "parties", "receipt", "scenarioHint", "question"])
+    text(k, "");
 }
 function clearSource() {
   epoch++;
-  clearModel();
+  work?.abort();
+  work = null;
   const prior = source;
   source = null;
   file = null;
   range = null;
+  current = null;
   fictional = false;
+  clearOutput();
+  records.clear();
   el("reading").hidden = true;
   el("example").hidden = false;
   el("paper").width = 0;
-  for (const id of ["hits", "pdfState", "meta", "filename", "modelState"]) text(id, "");
-  for (const id of ["start", "end", "pageNum"]) el(id).value = "";
-  if (prior) prior.destroy().catch(() => {});
+  for (const k of ["segments", "filename", "meta", "pdfState", "basis", "jobLabel", "issue"]) text(k, "");
+  for (const k of ["start", "end", "pageNum"]) el(k).value = "";
+  el("jobBox").hidden = true;
+  el("fineTune").open = false;
+  prior?.destroy().catch(() => {});
+  if (prior) release().then(showEngine);
+  if (localToken)
+    text(
+      "modeText",
+      "Detect leases automatically. Use Qwen3 in this browser, or run the larger 4B model on this Mac.",
+    );
 }
 el("closeDoc").onclick = () => {
   clearSource();
-  state = { ...base(), fee: null, sim: false, note: "" };
   refresh();
   text(
     "pdfState",
-    "Removed from this session. Review the public example below or choose another file. Reset restores the worked example.",
+    "File removed. All lease assumptions have been cleared. Reset restores the original worked example.",
   );
 };
-el("tryFile").onclick = async () => {
-  const attempt = epoch;
+async function samplePDF(paired) {
+  const gen = epoch;
   try {
-    const [pdf, res] = await Promise.all([fetch("./example.pdf"), fetch("./example.json")]);
-    if (!pdf.ok || !res.ok) throw Error();
-    const raw = await pdf.arrayBuffer(),
-      saved = await res.json();
-    if (attempt === epoch)
+    const res = await fetch(paired ? "./pair.pdf" : "./example.pdf");
+    if (!res.ok) throw Error();
+    const bytes = await res.arrayBuffer();
+    const saved = paired ? null : await (await fetch("./example.json")).json();
+    if (gen === epoch)
       await readFile(
-        new File([raw], "Willow Studio · fictional lease.pdf", { type: "application/pdf" }),
+        new File(
+          [bytes],
+          paired ? "Willow & Juniper · two fictional leases.pdf" : "Willow Studio · fictional lease.pdf",
+          { type: "application/pdf" },
+        ),
         saved,
+        true,
       );
   } catch {
-    if (attempt === epoch) text("pdfState", "Unable to load the example. Please try again.");
+    if (gen === epoch) text("pdfState", "The example could not be opened. Try again.");
   }
-};
-async function readFile(f, saved = null) {
+}
+el("tryFile").onclick = () => samplePDF(false);
+el("tryPair").onclick = () => samplePDF(true);
+async function readFile(f, saved = null, demo = false) {
   clearSource();
   refresh();
   const gen = epoch;
-  text("pdfState", "Opening document on this device…");
+  text("pdfState", "Opening PDF on this device…");
   try {
     const { inspect } = await import("./inspect.js");
     if (gen !== epoch) return;
     const doc = await inspect(f, (p, n) => {
-      if (gen === epoch) text("pdfState", "Reading page " + p + " of " + n + "…");
+      if (gen === epoch && (p % 5 === 0 || p === n))
+        text("pdfState", "Finding lease boundaries · page " + p + " of " + n + "…");
     });
     if (gen !== epoch) {
       await doc.destroy();
@@ -614,75 +744,198 @@ async function readFile(f, saved = null) {
     }
     file = f;
     source = doc;
-    range = [1, doc.pages];
+    fictional = demo;
     el("reading").hidden = false;
     el("example").hidden = true;
     text("filename", f.name);
-    text(
-      "meta",
-      doc.pages +
-        " pages · SHA-256 " +
-        doc.hash.slice(0, 16) +
-        "… · " +
-        doc.imagePages +
-        " pages without usable English text. Inspect scans and blanks.",
-    );
     for (const k of ["start", "end", "pageNum"]) el(k).max = doc.pages;
-    el("start").value = 1;
-    el("end").value = doc.pages;
-    text(
-      "pdfState",
-      "A new PDF clears previous assumptions. Search returns up to 80 passages across the document.",
-    );
-    if (saved && saved.sha256 === doc.hash && saved.pages.join() === range.join()) {
-      fictional = true;
-      model = saved;
-      text(
-        "pdfState",
-        "Fictional two-page example. Click an evidence card to highlight the original quotation.",
-      );
-      text(
-        "modelState",
-        "Saved local Qwen run · " +
-          saved.values.right +
-          " · " +
-          saved.values.timing +
-          " · " +
-          saved.values.notice +
-          " months · " +
-          money(saved.values.payment) +
-          " excluding VAT. Review the original and set a hypothetical fee to compare layouts.",
-      );
+    if (
+      saved &&
+      saved.sha256 === doc.hash &&
+      doc.sections.length === 1 &&
+      rangeKey(doc.sections[0]) === saved.pages.join("-")
+    ) {
+      saved.kind = "saved";
+      records.set(rangeKey(doc.sections[0]), { result: saved });
     }
-    showHits();
-    refresh();
+    setupSections();
+    el("reading").scrollIntoView({ block: "start" });
   } catch (e) {
-    if (gen === epoch) text("pdfState", "Unable to review this PDF. " + e.message);
+    if (gen === epoch) {
+      clearSource();
+      refresh();
+      text("pdfState", "Could not read the file. " + e.message);
+    }
   }
 }
+function setupSections() {
+  const n = source.sections.length;
+  text("pdfState", "");
+  text(
+    "meta",
+    source.pages +
+      " pages · SHA-256 " +
+      source.hash.slice(0, 16) +
+      "… · " +
+      (fictional ? "Fictional training file" : "Private PDF · no upload to a server"),
+  );
+  el("scanBox").hidden = source.imagePages === 0;
+  text(
+    "scanText",
+    source.imagePages +
+      " pages with little or no English text. They may be scans, plans or blank. " +
+      (source.imagePages > 40
+        ? "OCR supports up to 40 sparse pages. Use a smaller document."
+        : "English OCR runs on this device. Verify any recognised text."),
+  );
+  el("ocr").hidden = source.imagePages > 40 || !source.recover;
+  text(
+    "detected",
+    n ? n + " possible lease" + (n === 1 ? "" : "s") + " found" : "No confident lease boundary",
+  );
+  text(
+    "rangeHelp",
+    n
+      ? "Check the proposed boundaries. Each lease is analysed separately."
+      : "Inspect the file, run OCR if needed or choose a single lease in Adjust pages.",
+  );
+  el("runOne").hidden = n < 2;
+  text("runAll", n > 1 ? "Analyse all " + n + " with Qwen →" : "Analyse with Qwen →");
+  const fallback = {
+    start: 1,
+    end: source.pages,
+    confidence: "review",
+    title: "Unconfirmed scope",
+    reason:
+      "Automatic detection was inconclusive. Check that this is one instrument, then apply its page range.",
+    unconfirmed: true,
+  };
+  select(source.sections[0] || fallback);
+  el("fineTune").open = !n && !source.imagePages;
+}
+function sectionsUI() {
+  const panel = el("segments");
+  panel.replaceChildren();
+  for (const [i, s] of source.sections.entries()) {
+    const active = rangeKey(current) === rangeKey(s);
+    const record = records.get(rangeKey(s));
+    const btn = node("button", "");
+    btn.disabled = !!work;
+    btn.setAttribute("aria-pressed", active);
+    btn.dataset.scope = rangeKey(s);
+    const head = node("span", String(i + 1).padStart(2, "0") + " · " + s.title);
+    head.append(
+      node(
+        "b",
+        record?.result?.kind === "live"
+          ? "Live result"
+          : record?.result?.kind === "mac"
+            ? "Mac result"
+            : record?.result
+              ? "Saved run"
+              : record?.hold
+                ? "Review"
+                : s.confidence === "high"
+                  ? "Detected"
+                  : "Check scope",
+      ),
+    );
+    btn.append(head, node("strong", summaryPages(s)));
+    const vals = record?.result?.values;
+    const status = vals
+      ? [
+          vals.right || "Unresolved",
+          vals.notice ? vals.notice + " months" : "Review notice",
+          vals.payment != null ? money(vals.payment) : "Fee unknown",
+        ].join(" · ")
+      : record?.hold
+        ? "Inspect the source pages"
+        : "Select to inspect this lease";
+    btn.append(node("small", status));
+    btn.onclick = () => {
+      if (!work && !active) select(s);
+    };
+    panel.append(btn);
+  }
+}
+function select(s) {
+  clearOutput();
+  current = s;
+  range = [s.start, s.end];
+  el("start").value = s.start;
+  el("end").value = s.end;
+  text("basis", s.reason);
+  const previous = records.get(rangeKey(s));
+  model = previous?.result || null;
+  if (previous?.hold) text("modelState", previous.hold);
+  displayResult();
+  showHits();
+  controls();
+  refresh();
+}
+function controls() {
+  if (!source) return;
+  const busy = !!work;
+  for (const id of ["analyse", "runOne", "runAll", "ocr", "filter", "start", "end", "linkDoc", "applyResult"])
+    el(id).disabled = busy;
+  el("stop").hidden = !busy;
+  const usingOCR = source.ocrPages?.length > 0;
+  el("analyse").hidden = !localToken || busy || usingOCR;
+  if (localToken)
+    text(
+      "modeText",
+      usingOCR
+        ? "OCR text is available to browser Qwen. For MLX, open a searchable PDF."
+        : "Detect leases automatically. Use Qwen3 in this browser, or run the larger 4B model on this Mac.",
+    );
+  const batch = source.sections.length > 1;
+  el("runOne").hidden = busy || (!batch && !current.manual);
+  el("runAll").hidden = busy || !!current.manual;
+  if (current.manual) text("runOne", "Analyse adjusted range");
+  else text("runOne", "Analyse selected");
+  if (current.unconfirmed || current.invalid) {
+    for (const k of ["runOne", "runAll", "analyse", "linkDoc"]) el(k).disabled = true;
+  }
+  sectionsUI();
+}
 function rangeFromForm() {
-  if (!source) return false;
-  const a = Number(el("start").value),
-    b = Number(el("end").value);
+  if (!source || work) return false;
+  const a = +el("start").value,
+    b = +el("end").value;
   if (!Number.isInteger(a) || !Number.isInteger(b) || a < 1 || b > source.pages || a > b) {
-    text("modelState", "Check the page range. Use whole numbers in ascending order.");
+    text("modelState", "Enter a valid inclusive page range.");
     return false;
   }
-  if (range[0] !== a || range[1] !== b) {
-    clearModel();
-    range = [a, b];
-    showHits();
-    refresh();
+  if (!current.invalid && !current.unconfirmed && range[0] === a && range[1] === b) return true;
+  const overlapping = source.sections.filter((s) => s.end >= a && s.start <= b);
+  if (overlapping.length > 1) {
+    text("modelState", "This interval combines separate leases. Narrow it to a single instrument.");
+    return false;
   }
+  const match = source.sections.find((s) => s.start === a && s.end === b);
+  select(
+    match || {
+      start: a,
+      end: b,
+      title: "Reviewer range",
+      reason: "Manually scoped. Confirm the complete instrument and any linked documents.",
+      confidence: "review",
+      manual: true,
+    },
+  );
+  el("fineTune").open = false;
   return true;
 }
 el("filter").onclick = rangeFromForm;
-for (const id of ["start", "end"])
-  el(id).oninput = () => {
-    clearModel();
-    text("hits", "");
-    text("modelState", "Range edited. Apply the page filter or run local inference again.");
+for (const k of ["start", "end"])
+  el(k).oninput = () => {
+    if (!source || work) return;
+    current = { ...current, start: 0, end: 0, invalid: true };
     range = [0, 0];
+    clearOutput();
+    el("paper").width = 0;
+    text("modelState", "Page range changed. Apply it to inspect the new evidence.");
+    controls();
     refresh();
   };
 el("linkDoc").onclick = () => {
@@ -690,17 +943,17 @@ el("linkDoc").onclick = () => {
 };
 async function turnPage(hit) {
   if (!source) return;
-  const doc = source;
+  const d = source;
   el("pageNum").value = hit.page;
   try {
-    await doc.render(hit, el("paper"));
+    await d.render(hit, el("paper"));
   } catch (e) {
-    if (doc === source) text("modelState", "Page rendering failed. Inspect the original.");
+    if (d === source) text("modelState", "Unable to render the requested evidence. Open the source file.");
   }
 }
 function jump(page) {
   if (source && Number.isInteger(page) && page >= 1 && page <= source.pages) turnPage({ page });
-  else text("modelState", "Enter a page number within this PDF.");
+  else text("modelState", "Choose a page within the PDF.");
 }
 el("pageNum").onchange = (e) => jump(+e.target.value);
 el("prev").onclick = () => jump(Math.max(1, +el("pageNum").value - 1));
@@ -712,14 +965,12 @@ function showHits() {
   panel.scrollTop = 0;
   const terms = source.hits.filter((h) => h.page >= range[0] && h.page <= range[1]);
   let first;
-  function add(hit, title, passage) {
-    const btn = document.createElement("button");
-    btn.className = "hit";
-    const label = document.createElement("small");
-    label.textContent = "p. " + hit.page + "  ·  " + title;
-    const para = document.createElement("p");
-    para.textContent = passage;
-    btn.append(label, para);
+  function add(hit, title, passage, k, chosen = false, role = null) {
+    const btn = node("button", "", chosen ? "hit selectedProof" : "hit");
+    if (k) btn.dataset.field = k;
+    btn.dataset.page = hit.page;
+    if (role) btn.dataset.role = role;
+    btn.append(node("small", "p. " + hit.page + "  ·  " + title), node("p", passage));
     btn.onclick = () => {
       panel.querySelector(".on")?.classList.remove("on");
       btn.classList.add("on");
@@ -729,66 +980,382 @@ function showHits() {
     if (!first) first = btn;
   }
   if (model) {
-    for (const [k, hits] of Object.entries(model.hits))
+    for (const [k, hits] of Object.entries(model.hits)) {
       for (const h of hits) {
+        if (h.page < range[0] || h.page > range[1]) continue;
+        const hit =
+          model.kind === "live"
+            ? source.span(h.page, h.start, h.end)
+            : { page: h.page, sourceBoxes: h.boxes };
         add(
-          { page: h.page, sourceBoxes: h.boxes },
-          k + " · " + (h.summary_only ? "summary only" : h.method),
+          hit,
+          k + " · " + (h.id ? "#" + h.id + " · " : "") + (h.summary_only ? "summary only" : h.method),
           h.quote,
+          k,
+          h.chosen,
+          h.role,
         );
       }
+    }
   }
-  for (const h of terms) add(h, h.term, h.text);
+  for (const h of terms) add(h, "Search · " + h.term, h.text);
+  text(
+    "hitHelp",
+    model
+      ? "Select a passage to check the wording. Search hits are shown below the model evidence."
+      : "Keyword matches only. Choose a passage to inspect it or run the model above.",
+  );
   if (first) first.click();
   else {
     panel.classList.add("empty");
     text(
       "hits",
-      "No retained passage here. Inspect the PDF or apply OCR to scans. This does not establish that no option exists.",
+      "No retained keyword passages in this interval. Inspect the original before drawing any conclusions.",
     );
     turnPage({ page: range[0] });
   }
 }
-el("analyse").onclick = async () => {
-  if (!source || !localToken || !rangeFromForm()) return;
-  clearModel();
+function displayResult() {
+  el("resultCard").hidden = !model;
+  if (!model) return;
+  const v = model.values,
+    m = model.meta;
+  const isLive = model.kind === "live";
+  text(
+    "runKind",
+    isLive
+      ? "Live · Qwen3 0.6B in browser"
+      : model.kind === "mac"
+        ? "Live · Qwen3 4B on Mac"
+        : "Saved example · Qwen3 4B",
+  );
+  text("titleResult", summaryPages(current) + " · For review");
+  text("values", "");
+  const label = (k, value) =>
+    k === "payment"
+      ? money(value)
+      : k === "notice"
+        ? value + " months"
+        : k === "right"
+          ? { tenant: "Tenant", landlord: "Landlord", both: "Both parties" }[value] || value
+          : value;
+  for (const k of ["right", "timing", "notice", "payment"]) {
+    const h = model.hits[k]?.find((x) => x.value != null && x.value === v[k] && (!isLive || x.chosen));
+    const ok = !!h && v[k] !== undefined;
+    const btn = node("button", "", ok ? "" : "blank");
+    btn.dataset.result = k;
+    btn.append(
+      node("span", fields[k]),
+      node("b", ok ? label(k, v[k]) : "Review"),
+      node("small", ok ? "PDF p. " + h.page + " ↗" : k === "payment" ? "Fee unknown" : "No single value"),
+    );
+    btn.disabled = !ok;
+    btn.onclick = () => {
+      const ref =
+        el("hits").querySelector('[data-field="' + k + '"][data-page="' + h.page + '"]') ||
+        el("hits").querySelector('[data-field="' + k + '"]');
+      if (ref) {
+        ref.click();
+        ref.scrollIntoView({ block: "nearest" });
+        el("paper").scrollIntoView({ block: "center" });
+      }
+    };
+    el("values").append(btn);
+  }
+  const historical = v.timing && v.timing <= new Date().toISOString().slice(0, 10);
+  const supported = v.right === "tenant" && v.payment !== undefined && !model.ocr;
+  el("applyResult").hidden = false;
+  el("parties").hidden = !(model.other || model.party === "landlord");
+  text("parties", "");
+  if (model.other) {
+    const extra = model.other;
+    const page = model.hits.right.find((h) => h.role === "landlord" && h.chosen)?.page;
+    el("parties").append(
+      node("b", "Separate landlord option"),
+      node(
+        "span",
+        extra.values.right === "landlord"
+          ? "Landlord · " +
+              (extra.values.notice ? extra.values.notice + " months" : "check notice") +
+              (page ? " · p. " + page : "")
+          : "Review the separate grant.",
+      ),
+    );
+    if (page) {
+      const jump = node("button", "Inspect clause ↗", "outline");
+      jump.onclick = () => {
+        const ref = el("hits").querySelector('[data-role="landlord"][data-field="right"].selectedProof');
+        if (ref) {
+          ref.click();
+          ref.scrollIntoView({ block: "nearest" });
+          el("paper").scrollIntoView({ block: "center" });
+        }
+      };
+      el("parties").append(jump);
+    }
+  } else if (model.party === "landlord")
+    text("parties", "Landlord clause. A tenant exit has not been established.");
+  text("applyResult", supported ? "Simulate three sites →" : "Check site limits →");
+  text(
+    "scenarioHint",
+    supported
+      ? (historical ? "Historical date. " : "") +
+          "Use " +
+          money(v.payment) +
+          " only as a hypothetical one-off fee. The model cannot establish timely service or satisfaction of conditions."
+      : (model.ocr ? "Check the original scan. " : "") +
+          "Moves stay on hold. " +
+          ceilingText(
+            results.rows.find((x) => x.capacity_a === 270),
+            results.rows,
+            state.years,
+          ) +
+          " Use Set assumptions to test a reviewed payment separately.",
+  );
+  const obligation = model.hits.conditions?.find((x) => x.chosen);
+  text("question", "");
+  if (obligation) {
+    const ref = node("button", "Check conditions · p. " + obligation.page + " ↗", "outline");
+    ref.onclick = () => {
+      el("hits").querySelector('[data-field="conditions"].selectedProof')?.click();
+      el("paper").scrollIntoView({ block: "center" });
+    };
+    el("question").append(
+      ref,
+      document.createTextNode(
+        model.question
+          ? "  Suggested question · " + model.question
+          : "  Review the original clause before relying on this scenario.",
+      ),
+    );
+  }
+  const receipt = el("receipt");
+  receipt.replaceChildren();
+  if (isLive) {
+    receipt.append(
+      node(
+        "p",
+        m.model +
+          " · " +
+          m.engine +
+          " · " +
+          m.origin +
+          " · " +
+          (m.inferenceMs / 1000).toFixed(1) +
+          " s inference · " +
+          m.promptTokens +
+          " input / " +
+          m.outputTokens +
+          " output tokens.",
+      ),
+    );
+    receipt.append(
+      node(
+        "p",
+        "Model selections · " +
+          Object.entries(model.choices)
+            .map(([k, n]) => k + " " + (n ? "#" + n : "—"))
+            .join(" · ") +
+          ". Only exact source matches with unambiguous values are shown above.",
+      ),
+    );
+    if (m.first)
+      receipt.append(
+        node(
+          "p",
+          "Initial selection " + JSON.stringify(m.first) + " · narrow pass " + JSON.stringify(m.second),
+        ),
+      );
+    if (model.other) {
+      const a = model.other;
+      receipt.append(
+        node(
+          "p",
+          "Landlord check · " +
+            (a.meta.inferenceMs / 1000).toFixed(1) +
+            " s · " +
+            a.meta.outputTokens +
+            " output tokens. " +
+            JSON.stringify(a.choices),
+        ),
+      );
+    }
+  }
+  for (const msg of model.flags) receipt.append(node("p", msg));
+  if (model.rejected?.length)
+    receipt.append(node("p", "Unverified quotes discarded · " + model.rejected.join(", ")));
+  receipt.append(node("p", "Source SHA-256 · " + source.hash));
+  el("trace").open = false;
+  text("modelState", "");
+}
+el("applyResult").onclick = () => {
+  if (work || !source || !model || model.sha256 !== source.hash || model.pages.join() !== range.join())
+    return;
+  if (model.ocr || model.values.right !== "tenant" || model.values.payment === undefined) {
+    resetInput();
+    state.seats = 270;
+    state.note = "Evidence review required. No move priced.";
+    refresh();
+    go("brief");
+    return;
+  }
+  const h = model.hits.payment.find(
+    (x) => x.value === model.values.payment && (model.kind !== "live" || x.chosen),
+  );
+  if (!h || h.page < range[0] || h.page > range[1]) return;
+  if (model.kind === "live" && source.span(h.page, h.start, h.end).text !== h.quote) return;
+  const amount = model.values.payment;
+  state = {
+    ...state,
+    seats: 270,
+    fee: amount,
+    sim: true,
+    example: "manual",
+    note:
+      money(amount) +
+      " from PDF p. " +
+      h.page +
+      " · assume valid exercise for comparison only. VAT and other exit costs excluded.",
+  };
   refresh();
+  go("brief");
+};
+function loading(note, progress) {
+  el("jobBox").hidden = false;
+  if (progress == null) el("progress").removeAttribute("value");
+  else el("progress").value = progress;
+  text("jobLabel", note);
+}
+function begin() {
+  if (work || !source) return null;
+  const task = new AbortController();
+  work = task;
+  clearOutput();
+  controls();
+  refresh();
+  return task;
+}
+function finish(task) {
+  if (task !== work) return;
+  work = null;
+  el("jobBox").hidden = true;
+  controls();
+  showEngine();
+}
+function failed(task, err) {
+  if (task !== work) return;
+  if (task.signal.aborted) {
+    text("modelState", "Stopped. No partial model answer was used.");
+    return;
+  }
+  el("trouble").hidden = false;
+  text(
+    "issue",
+    String(err.message || "Could not run Qwen.") +
+      " You can still review source pages. No saved run was substituted.",
+  );
+}
+el("stop").onclick = () => {
+  if (!work) return;
+  work.abort();
+  work = null;
+  el("jobBox").hidden = true;
+  text("modelState", "Stopped. No partial model answer was used.");
+  controls();
+};
+function commitRecord(section, record) {
+  records.set(rangeKey(section), record);
+  if (rangeKey(current) === rangeKey(section)) {
+    model = record.result || null;
+    if (record.hold) text("modelState", record.hold);
+    displayResult();
+    showHits();
+  }
+  sectionsUI();
+}
+async function analyseBrowser(all) {
+  if (!source || work || !rangeFromForm() || current.unconfirmed) return;
+  const doc = source;
+  const selected = current;
+  const list = all
+    ? [selected, ...doc.sections.filter((s) => rangeKey(s) !== rangeKey(selected))]
+    : [selected];
+  const task = begin();
+  if (!task) return;
+  for (const s of list) records.delete(rangeKey(s));
+  sectionsUI();
   showHits();
-  const ticket = job;
-  el("analyse").disabled = true;
-  text("modelState", "Running Qwen on this Mac. Checking every quotation against the PDF…");
+  const signal = task.signal;
+  try {
+    for (const [i, s] of list.entries()) {
+      if (work !== task) return;
+      const prefix = (list.length > 1 ? i + 1 + " / " + list.length + " · " : "") + summaryPages(s) + " · ";
+      const progress = (msg, ratio) => {
+        if (task === work) loading(prefix + msg, ratio);
+      };
+      progress("Checking source candidates…");
+      const candidates = extractCandidates(doc.pageTexts, s.start, s.end);
+      if (candidates.blocking || !candidates.items.length) {
+        const hold = "On hold · No inference run. " + candidates.flags.join(" ");
+        commitRecord(s, { hold });
+        continue;
+      }
+      const r = await readInstrument(doc, s, candidates, runQwen, progress, signal);
+      if (work !== task || source !== doc) return;
+      commitRecord(s, { result: r });
+    }
+  } catch (e) {
+    failed(task, e);
+  } finally {
+    finish(task);
+  }
+}
+el("runAll").onclick = () => analyseBrowser(!current?.manual && source?.sections.length > 1);
+el("runOne").onclick = () => analyseBrowser(false);
+el("ocr").onclick = async () => {
+  if (work || !source?.recover) return;
+  const doc = source;
+  const task = begin();
+  if (!task) return;
+  try {
+    loading("Starting English OCR on this device…");
+    const pages = await doc.recover((n, total) => {
+      if (work === task) loading("Reading scans · " + n + " of " + total, n / total);
+    }, task.signal);
+    if (task !== work) return;
+    records.clear();
+    setupSections();
+    text("pdfState", "OCR recovered " + pages.length + " pages. Verify all figures on the original images.");
+  } catch (e) {
+    failed(task, e);
+  } finally {
+    finish(task);
+  }
+};
+el("analyse").onclick = async () => {
+  if (!source || !localToken || source.ocrPages?.length || !rangeFromForm() || work) return;
+  const task = begin();
+  if (!task) return;
+  const section = current;
+  records.delete(rangeKey(section));
+  showHits();
+  loading("Analysing on this Mac using Qwen3 4B…");
   try {
     const reply = await fetch("/analyse?start=" + range[0] + "&end=" + range[1], {
       method: "POST",
       headers: { "Content-Type": "application/pdf", "X-LeaseLab": localToken },
       body: file,
+      signal: task.signal,
     });
     const r = await reply.json();
-    if (ticket !== job) return;
+    if (task !== work) return;
     if (!reply.ok || r.sha256 !== source.hash || r.pages.join() !== range.join())
       throw Error(r.error || "Source mismatch.");
-    model = r;
-    const v = r.values;
-    const msg =
-      "Local candidates · " +
-      (v.right || "Holder unresolved") +
-      " · " +
-      (v.timing || "No single date") +
-      " · " +
-      (v.notice ? v.notice + " months" : "Notice unresolved") +
-      " · " +
-      (v.payment !== undefined ? money(v.payment) : "Payment unresolved");
-    text(
-      "modelState",
-      msg +
-        ". " +
-        r.flags.join(" ") +
-        " Inspect source pages before setting a scenario. No automatic transfer.",
-    );
-    showHits();
+    r.kind = "mac";
+    commitRecord(section, { result: r });
   } catch (e) {
-    if (ticket === job) text("modelState", "Analysis stopped. " + e.message);
+    failed(task, e);
   } finally {
-    if (ticket === job) el("analyse").disabled = false;
+    finish(task);
   }
 };
